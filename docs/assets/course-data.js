@@ -2,141 +2,141 @@ window.__COURSE__ = [
   {
     "id": "01",
     "title": "先想清楚：这条路怎么走",
-    "summary": "这门课能带你到哪里、每天两小时怎么分配、手机和电脑各自负责什么，以及一份不容易半途而废的节奏表。",
-    "minutes": "22",
+    "summary": "用四层能力、一张时间表、五步闭环和一份节奏表，把「每天通勤两小时」变成能走完 20 章的路线。",
+    "minutes": "25",
     "href": "ch/01.html"
   },
   {
     "id": "02",
     "title": "变量与数据类型",
-    "summary": "从「给数据起名字」讲起，把 let/const、七种原始类型、null 与 undefined、typeof 的坑、类型转换和 0.1 + 0.2 一次讲透。",
-    "minutes": "40",
+    "summary": "用「贴标签的盒子」讲清变量，用生活例子讲清类型、null 与 undefined、真假值、类型转换，最后用「两把钥匙」把最容易晕的引用传递讲明白。",
+    "minutes": "45",
     "href": "ch/02.html"
   },
   {
     "id": "03",
     "title": "运算符与表达式",
-    "summary": "从取余的真实用途讲到短路求值、空值合并与逻辑或的差别、优先级陷阱，把 JS 运算符一次讲清。",
-    "minutes": "35",
+    "summary": "从取余的真实用途，到短路、空值合并与逻辑或的区别，再到括号和字符串拼接的坑，把 JS 运算符一次讲清。",
+    "minutes": "40",
     "href": "ch/03.html"
   },
   {
     "id": "04",
     "title": "流程控制：条件与循环",
-    "summary": "if 与 switch 怎么选、for 的三段式怎么执行、break 与 continue 的边界，以及死循环是怎么来的。",
-    "minutes": "38",
+    "summary": "if 与 switch 怎么选、for 的三段式怎么执行、break 与 continue 的边界，以及死循环是怎么来的、怎么停下来。",
+    "minutes": "42",
     "href": "ch/04.html"
   },
   {
     "id": "05",
-    "title": "函数：把逻辑装进盒子",
-    "summary": "三种函数写法怎么选、参数与返回值的真实规则、回调为什么到处都是，以及纯函数与递归的用法。",
-    "minutes": "36",
+    "title": "函数：把一串步骤装进盒子",
+    "summary": "函数就是把重复的步骤装进盒子、贴个名字。这一章讲清三种写法、参数与返回值、回调、纯函数和递归。",
+    "minutes": "40",
     "href": "ch/05.html"
   },
   {
     "id": "06",
-    "title": "数组与常用方法",
-    "summary": "从下标和增删讲起，分清 splice 与 slice，再把 map、filter、reduce、sort 练熟。",
-    "minutes": "36",
+    "title": "数组：一排带编号的格子",
+    "summary": "用「一排带编号的格子」讲清数组：取值改值、增删、slice 与 splice、map/filter/reduce、sort 的坑和链式调用。",
+    "minutes": "42",
     "href": "ch/06.html"
   },
   {
     "id": "07",
-    "title": "对象与 JSON",
-    "summary": "把一组相关数据装进对象，讲清属性访问、遍历、解构、浅拷贝与深拷贝，以及 JSON 转换时悄悄消失的字段。",
-    "minutes": "36",
+    "title": "对象：一个贴满标签的抽屉",
+    "summary": "用「贴标签的抽屉」讲清对象：取值、增删改、方法、解构、展开、遍历、浅拷贝与深拷贝、JSON 和可选链。",
+    "minutes": "42",
     "href": "ch/07.html"
   },
   {
     "id": "08",
     "title": "字符串、Math、Date 与正则",
-    "summary": "模板字符串与常用方法、Math 取整与随机数、Date 的时区坑，以及只做格式校验的正则入门。",
-    "minutes": "38",
+    "summary": "用一句问候语和一张注册表单，把模板字符串、常用字符串方法、Math 取整与随机数、Date 的月份和时区坑，还有只校验格式的正则，一件件拆到能上手。",
+    "minutes": "50",
     "href": "ch/08.html"
   },
   {
     "id": "09",
     "title": "作用域、闭包与变量提升",
-    "summary": "变量到底住在哪里，为什么循环里的回调总打印同一个值，闭包能做什么、什么时候会拖住内存。",
-    "minutes": "36",
+    "summary": "用「房间」「借东西」「背包」三个比喻，讲清变量住在哪、为什么声明前能访问、闭包为什么能记住外面的变量，以及循环里那个经典坑。",
+    "minutes": "50",
     "href": "ch/09.html"
   },
   {
     "id": "10",
     "title": "this 到底指向谁",
-    "summary": "用「看调用方式，不看定义位置」一句口诀，讲清五种调用场景、this 丢失的经典 bug，以及 call/apply/bind 的区别。",
-    "minutes": "34",
+    "summary": "用「钥匙插在哪扇门上」这个比喻，讲清 this 只看调用方式、五种调用场景、回调里 this 丢失的经典 bug 与三种修法，以及 call、apply、bind 的区别。",
+    "minutes": "50",
     "href": "ch/10.html"
   },
   {
     "id": "11",
     "title": "原型链与 class",
-    "summary": "从「方法为什么要共享」讲起，拆开 prototype、constructor、__proto__ 的关系，再把 class、继承、私有字段和 new 的过程讲透。",
-    "minutes": "36",
+    "summary": "用「说明书挂在墙上」讲清方法为什么要共享，拆开 prototype、__proto__ 与原型链，再讲透 new 的四件事和 class、继承。",
+    "minutes": "45",
     "href": "ch/11.html"
   },
   {
     "id": "12",
     "title": "ES6+ 必会语法",
-    "summary": "解构、展开、模板字符串、默认参数、可选链、Set 与 Map、for...of，把现代 JS 里每天都会遇到的写法一次讲透。",
-    "minutes": "36",
+    "summary": "解构、展开、剩余参数、模板字符串、默认参数、可选链、空值合并、Set、Map、for...of，一次讲清现代 JS 每天都会用到的写法。",
+    "minutes": "40",
     "href": "ch/12.html"
   },
   {
     "id": "13",
     "title": "异步：回调、Promise、async/await",
-    "summary": "从单线程为什么会被卡住讲起，用事件循环、Promise 三种状态和 async/await 把「等」这件事彻底说清。",
-    "minutes": "38",
+    "summary": "从单线程为什么会被卡住讲起，用点外卖、取餐小票和排队叫号，把 Promise、async/await 与事件循环彻底说清。",
+    "minutes": "50",
     "href": "ch/13.html"
   },
   {
     "id": "14",
-    "title": "模块化与 npm",
-    "summary": "从全局变量互相覆盖讲起，把 ESM 与 CommonJS 的写法、package.json 每个字段、npm 命令和版本号规则一次说清。",
-    "minutes": "38",
+    "title": "模块与 npm",
+    "summary": "从同名变量互相覆盖讲起，用「一个文件一个房间」说清模块，再讲 ESM、CommonJS、package.json、npm 命令和版本号规则。",
+    "minutes": "40",
     "href": "ch/14.html"
   },
   {
     "id": "15",
     "title": "DOM 与事件",
-    "summary": "从「浏览器把 HTML 变成树」讲起，学会选中、改写、增删页面元素，再用事件、冒泡与委托让页面真正响应操作。",
-    "minutes": "36",
+    "summary": "从浏览器把 HTML 变成一棵树讲起，学会选中、改文字、改样式、增删元素，再用冒泡与事件委托让页面响应操作。",
+    "minutes": "42",
     "href": "ch/15.html"
   },
   {
     "id": "16",
     "title": "浏览器存储与网络请求",
-    "summary": "把数据留在浏览器里，再用 fetch 从服务器取回来：localStorage 与 JSON 封装、HTTP 状态码、超时取消、CORS 与加载三态界面的完整写法一次讲清。",
-    "minutes": "38",
+    "summary": "用「抽屉」讲清 localStorage，用「点外卖」讲清 fetch，再处理状态码、超时与 CORS，最后写出加载三态界面。",
+    "minutes": "42",
     "href": "ch/16.html"
   },
   {
     "id": "17",
     "title": "错误处理与调试",
-    "summary": "读懂四类常见报错与调用栈，掌握 throw、try/catch/finally 和异步错误的处理方式，再用断点与 Network 面板把 bug 快速定位到具体一行。",
-    "minutes": "38",
+    "summary": "把一行红色报错拆成类型、消息、行号、调用栈四块读懂，用四类常见错误练手，再用 throw、try/catch、断点和 Network 面板把问题定位到具体一行。",
+    "minutes": "46",
     "href": "ch/17.html"
   },
   {
     "id": "18",
     "title": "实战：写一个待办清单",
-    "summary": "从需求拆解到五个可运行版本，把表单、事件委托、筛选与 localStorage 组装成一个刷新不丢的待办清单。",
-    "minutes": "48",
+    "summary": "从拆需求、设计数据开始，用六个能跑起来的小版本，把新增、删除、勾选、筛选和 localStorage 拼成一个刷新不丢的待办清单。",
+    "minutes": "50",
     "href": "ch/18.html"
   },
   {
     "id": "19",
     "title": "从脚本到工程",
-    "summary": "把三个文件的练手项目变成可维护的工程：目录职责、npm 脚本、Vite 构建、代码规范、Git 版本管理与静态部署的完整流程。",
-    "minutes": "38",
+    "summary": "三个文件靠记性还能撑住，三十个就不行。这一章讲目录怎么分、npm 脚本怎么用、Vite 做什么、代码怎么统一、Git 怎么存档、站点怎么发出去。",
+    "minutes": "45",
     "href": "ch/19.html"
   },
   {
     "id": "20",
     "title": "下一步：TypeScript、Node 与小程序",
-    "summary": "学完 JS 之后往哪走：用 TypeScript 提前发现错误、用 Node 写第一个接口、用小程序把作品装进微信，并给出三个月路线与项目清单。",
-    "minutes": "42",
+    "summary": "学完 JS 往哪走：用 TypeScript 把错误提前，用 Node.js 起第一个 JSON 接口，用小程序把作品装进微信，附三个月路线与提问方法。",
+    "minutes": "45",
     "href": "ch/20.html"
   }
 ];

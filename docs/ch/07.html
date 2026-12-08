@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>对象与 JSON · JS 通勤课</title>
-<meta name="description" content="把一组相关数据装进对象，讲清属性访问、遍历、解构、浅拷贝与深拷贝，以及 JSON 转换时悄悄消失的字段。">
+<title>对象：一个贴满标签的抽屉 · JS 通勤课</title>
+<meta name="description" content="用「贴标签的抽屉」讲清对象：取值、增删改、方法、解构、展开、遍历、浅拷贝与深拷贝、JSON 和可选链。">
 <meta name="theme-color" content="#fbfaf7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,7 +17,7 @@
 <header class="topbar">
   <div class="topbar-inner">
     <a class="icon-btn" href="../index.html" aria-label="返回目录"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
-    <div class="topbar-title">对象与 JSON</div>
+    <div class="topbar-title">对象：一个贴满标签的抽屉</div>
     <button class="icon-btn" type="button" data-font-cycle aria-label="调整字号">Aa</button>
     <button class="icon-btn" type="button" data-top-done aria-pressed="false" aria-label="标记已读">标记已读</button>
   </div>
@@ -26,183 +26,134 @@
 
 <main class="container">
   <div class="chapter-head">
-    <div class="meta">第 07 章 · 约 36 分钟</div>
-    <h1>对象与 JSON</h1>
-    <p class="lede">把一组相关数据装进对象，讲清属性访问、遍历、解构、浅拷贝与深拷贝，以及 JSON 转换时悄悄消失的字段。</p>
+    <div class="meta">第 07 章 · 约 42 分钟</div>
+    <h1>对象：一个贴满标签的抽屉</h1>
+    <p class="lede">用「贴标签的抽屉」讲清对象：取值、增删改、方法、解构、展开、遍历、浅拷贝与深拷贝、JSON 和可选链。</p>
   </div>
 
   <nav id="toc" class="chapter-toc" hidden></nav>
 
   <article id="article">
-<blockquote><p>第 6 章用数组装「一列数据」，这一章用对象（object）装「一个东西的多个字段」。</p><p>接口返回的是对象，配置项是对象，页面上的一个用户、一件商品、一条订单，也全都是对象。不会对象，就没法处理真实数据。</p><p>学完这一章，你应该能安全地读取嵌套数据、遍历对象的键值、复制一份不被别人改坏的数据，并且知道 JSON 转换时哪些东西会消失。</p></blockquote><h2>为什么需要它</h2><p>假设你要描述一个用户，最直接的做法是每个字段起一个变量：</p><pre><code class="lang-js"><span class="tok-k">const</span> userName = <span class="tok-s">'小明'</span>;
-<span class="tok-k">const</span> userAge = <span class="tok-n">18</span>;
-<span class="tok-k">const</span> userCity = <span class="tok-s">'上海'</span>;
-
+<blockquote><p>第 6 章用数组装「一列数据」，这一章用对象（object）装「一个东西的多个字段」。</p><p>接口返回的是对象，页面上的一个用户、一件商品、一条订单，也全都是对象。不会对象，就没法处理真实数据。</p><p>学完你能安全读取嵌套数据、遍历对象的键值、复制一份不被别人改坏的数据，还知道 JSON 转换时哪些东西会消失。遇到报错别怕，原文都会翻译。</p></blockquote><h2>这一章要学什么</h2><p>这一章有 14 个小节，概念多，但都是围绕一个东西：抽屉。</p><p>读的时候心里一直问：「这个字段，是写死不变的，还是每次从外面传进来的？」</p><p>学完你会具备三种能力：</p><ol><li>用点号或方括号取出对象里的值，知道什么时候必须用方括号</li><li>安全读取「可能缺一层」的接口数据，不让页面白屏</li><li>复制数据时能判断该浅拷贝还是深拷贝，不把原数据改坏</li></ol><h2>为什么需要它</h2><p>假设你要描述一个用户，最直接的做法是每个字段起一个变量：</p><pre><code class="lang-js"><span class="tok-k">const</span> userName = <span class="tok-s">'小明'</span>;     <span class="tok-c">// 名字</span>
+<span class="tok-k">const</span> userAge = <span class="tok-n">18</span>;          <span class="tok-c">// 年龄</span>
+<span class="tok-k">const</span> userCity = <span class="tok-s">'上海'</span>;     <span class="tok-c">// 城市</span>
 <span class="tok-k">function</span> <span class="tok-f">greet</span>(name, age, city) {
   <span class="tok-k">return</span> <span class="tok-s">`${name} 今年 ${age} 岁，住在 ${city}`</span>;
 }
-
 console.<span class="tok-f">log</span>(<span class="tok-f">greet</span>(userName, userAge, userCity));
-<span class="tok-c">// 输出: 小明 今年 18 岁，住在上海</span></code></pre><p>字段少的时候还行，字段一多就开始失控。函数参数会变成 <code>greet(name, age, city, phone, email, isVip)</code>，调用时只要顺序错一位，数据就全串了。更麻烦的是，这五个变量之间没有任何「它们属于同一个人」的联系，删除或传递时很容易漏掉一个。</p><p>对象（object）解决的就是这件事：<strong>把描述同一个东西的多个字段，收进一个带名字的容器</strong>。</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span>, age: <span class="tok-n">18</span>, city: <span class="tok-s">'上海'</span> };
+<span class="tok-c">// 输出: 小明 今年 18 岁，住在上海</span></code></pre><p>字段少的时候还行，字段一多就开始失控。函数参数会变成 <code>greet(name, age, city, phone, email, isVip)</code>，调用时只要顺序错一位，数据就全串了。</p><p>更麻烦的是，这几个变量之间没有「它们属于同一个人」的联系，删除或传递时很容易漏掉一个。</p><p>对象解决的就是这件事：<strong>把描述同一个东西的多个字段，收进一个带名字的容器</strong>。</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span>, age: <span class="tok-n">18</span>, city: <span class="tok-s">'上海'</span> };   <span class="tok-c">// 三个字段装一起</span>
 
 <span class="tok-k">function</span> <span class="tok-f">greet</span>(user) {
   <span class="tok-k">return</span> <span class="tok-s">`${user.name} 今年 ${user.age} 岁，住在 ${user.city}`</span>;
 }
-
-console.<span class="tok-f">log</span>(<span class="tok-f">greet</span>(user));   <span class="tok-c">// 输出: 小明 今年 18 岁，住在上海</span></code></pre><p>现在函数只接收一个参数，字段按名字取，不靠位置。以后要加一个 <code>phone</code> 字段，调用方式完全不用改，只要在函数里按需读取 <code>user.phone</code> 就行。</p><p>对象还让数据的边界变清楚。一个 <code>user</code> 对象就是一份完整的用户快照，存进数组、传给函数、写进缓存，都是一个整体，不会出现只传了名字、忘了年龄的情况。后面做表单、列表、详情页，本质上都是在搬运和修改这样的对象。</p><p>数组和对象的区别，可以这样理解：数组用<strong>顺序</strong>找东西，第 0 个、第 1 个；对象用<strong>名字</strong>找东西，<code>name</code>、<code>age</code>。一列同类数据用数组，一个东西的多个属性用对象。真实数据往往是两者套在一起：一个对象里有数组，数组里又是对象，第 6 章的订单例子就是这样。</p><p>接口返回的数据更能说明问题。典型结构是 <code>{ code: 0, message: 'ok', data: { list: [ ... ], total: 20 } }</code>：最外层是一个对象，<code>data</code> 又是一个对象，<code>list</code> 是数组，数组里每一项还是对象。读这种数据要先看层级，再决定用点、方括号还是数组方法，不能一上来就乱取。</p><h2>创建对象：字面量与属性名</h2><p>最常用的是对象字面量（object literal），用一对大括号包住键值对：</p><pre><code class="lang-js"><span class="tok-k">const</span> user = {
-  name: <span class="tok-s">'小明'</span>,
-  age: <span class="tok-n">18</span>,
-  isVip: <span class="tok-k">false</span>,
-  tags: [<span class="tok-s">'前端'</span>, <span class="tok-s">'在读'</span>],
-  address: { city: <span class="tok-s">'上海'</span>, district: <span class="tok-s">'浦东'</span> },
-  <span class="tok-s">'favorite-color'</span>: <span class="tok-s">'blue'</span>,
-  <span class="tok-s">'喜欢的食物'</span>: <span class="tok-s">'饺子'</span>,
-};</code></pre><p>键（key）和值（value）之间用冒号，多个属性之间用逗号。值的类型不限：字符串、数字、布尔、数组、另一个对象都可以。<code>address</code> 又是一个对象，这叫嵌套对象（nested object），接口数据几乎都长这样。</p><p>属性名一般是合法的标识符，可以直接写。带空格、连字符，或者以数字开头时，<strong>必须加引号</strong>，否则语法直接报错。中文键在多数引擎里不加引号也能跑，但建议统一加引号，既避免和变量名混淆，也让风格一致。</p><p>访问这类带特殊字符的键，不能用点，只能用方括号：</p><pre><code class="lang-js">console.<span class="tok-f">log</span>(user[<span class="tok-s">'favorite-color'</span>]);   <span class="tok-c">// 输出: blue</span>
-console.<span class="tok-f">log</span>(user[<span class="tok-s">'喜欢的食物'</span>]);        <span class="tok-c">// 输出: 饺子</span></code></pre><p>如果写 <code>user.favorite-color</code>，JS 会把它理解成 <code>user.favorite</code> 减去 <code>color</code>，得到一个 <code>NaN</code> 或者直接报错。</p><h3>属性简写与计算属性</h3><p>当变量名和属性名相同时，可以只写一个名字：</p><pre><code class="lang-js"><span class="tok-k">const</span> name = <span class="tok-s">'小明'</span>;
-<span class="tok-k">const</span> age = <span class="tok-n">18</span>;
-
-<span class="tok-k">const</span> user = { name, age };
-console.<span class="tok-f">log</span>(user);   <span class="tok-c">// 输出: { name: '小明', age: 18 }</span>
-
-<span class="tok-k">const</span> field = <span class="tok-s">'level'</span>;
-<span class="tok-k">const</span> data = { [field]: <span class="tok-n">3</span> };
-console.<span class="tok-f">log</span>(data);   <span class="tok-c">// 输出: { level: 3 }</span></code></pre><p><code>{ name, age }</code> 是 <code>{ name: name, age: age }</code> 的简写。这种写法在函数返回对象时特别常见。</p><p>方括号包住变量名，叫计算属性名（computed property）。<code>[field]</code> 会先求出 <code>field</code> 的值 <code>'level'</code>，再把它当作属性名。动态生成键时只能这样写，不能写成 <code>{ field: 3 }</code>，那会得到一个名字就叫 <code>field</code> 的属性。</p><h2>点访问与方括号访问</h2><p>读取属性有两种写法，大部分时候可以互换：</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span>, age: <span class="tok-n">18</span>, <span class="tok-s">'favorite-color'</span>: <span class="tok-s">'blue'</span> };
-
-console.<span class="tok-f">log</span>(user.name);                <span class="tok-c">// 输出: 小明</span>
-console.<span class="tok-f">log</span>(user[<span class="tok-s">'age'</span>]);              <span class="tok-c">// 输出: 18</span>
-console.<span class="tok-f">log</span>(user[<span class="tok-s">'favorite-color'</span>]);   <span class="tok-c">// 输出: blue</span>
-
-<span class="tok-k">const</span> key = <span class="tok-s">'age'</span>;
-console.<span class="tok-f">log</span>(user[key]);                <span class="tok-c">// 输出: 18</span>
-console.<span class="tok-f">log</span>(user.key);                 <span class="tok-c">// 输出: undefined</span></code></pre><p>最后两行是关键区别。<code>user.key</code> 永远去找一个名字叫 <code>&quot;key&quot;</code> 的属性，和变量 <code>key</code> 没有关系；<code>user[key]</code> 会先取出变量 <code>key</code> 的值 <code>&quot;age&quot;</code>，再去找 <code>age</code> 属性。</p><p>选择规则只有一条：<strong>键名是写死的，用点；键名存在变量里，用方括号</strong>。</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span> };
-<span class="tok-k">const</span> field = <span class="tok-s">'email'</span>;
-
-user[field] = <span class="tok-s">'a@b.com'</span>;   <span class="tok-c">// 动态键，必须方括号</span>
-console.<span class="tok-f">log</span>(user.email);   <span class="tok-c">// 输出: a@b.com</span>
-console.<span class="tok-f">log</span>(user.name);    <span class="tok-c">// 输出: 小明</span></code></pre><p>读配置时这个区别尤其明显。配置项的键通常写死，用 <code>config.theme</code> 一眼就知道在读什么；而表单字段、表格列、接口返回的动态字段，键往往来自变量，只能用 <code>config[key]</code>。如果这里写成 <code>config.key</code>，读到的永远是名为 <code>key</code> 的那个属性，不是变量里的字段名。</p><div class="table-wrap"><table><thead><tr><th>场景</th><th>写法</th><th>例子</th></tr></thead><tbody><tr><td>固定属性名</td><td>点访问</td><td><code>user.name</code></td></tr><tr><td>键名在变量里</td><td>方括号</td><td><code>user[key]</code></td></tr><tr><td>键名含空格或连字符</td><td>方括号</td><td><code>user['favorite-color']</code></td></tr><tr><td>键名是数字</td><td>方括号</td><td><code>list[0]</code></td></tr></tbody></table></div><h2>增、改、删与读取不存在的属性</h2><p>对象的属性可以随时增加、修改、删除：</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span>, age: <span class="tok-n">18</span> };
-
-user.city = <span class="tok-s">'上海'</span>;         <span class="tok-c">// 新增</span>
-user.age = <span class="tok-n">19</span>;              <span class="tok-c">// 修改</span>
-<span class="tok-k">delete</span> user.city;           <span class="tok-c">// 删除</span>
-
-console.<span class="tok-f">log</span>(user);          <span class="tok-c">// 输出: { name: '小明', age: 19 }</span>
-console.<span class="tok-f">log</span>(user.city);     <span class="tok-c">// 输出: undefined</span></code></pre><p>读取不存在的属性不会报错，返回 <code>undefined</code>。但如果你在 <code>undefined</code> 上继续读下一层，就会炸：</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span> };
-console.<span class="tok-f">log</span>(user.address.city);
-<span class="tok-c">// TypeError: Cannot read properties of undefined (reading 'city')</span></code></pre><p>原因是 <code>user.address</code> 先得到 <code>undefined</code>，再对 <code>undefined</code> 取 <code>.city</code>，相当于让一个不存在的对象交出属性。嵌套数据必须逐层确认，或者用后面讲的可选链。</p><p><code>delete</code> 会删除整个键值对，成功时返回 <code>true</code>。日常业务里很少真的删字段，更常见的做法是把值设成 <code>null</code>，保留字段结构，让下游知道「这个字段存在，但暂时没有值」。</p><div class="callout callout-warn"><span class="callout-label">注意</span><p><code>const</code> 声明的对象依然可以增删改属性。<code>const</code> 锁的是「这个名字不能指向别的对象」，不是「对象内容不能变」。<code>user = {}</code> 会报错，<code>user.name = '小红'</code> 不会。第 2 章讲过这一点，处理接口数据时每天都会遇到。</p></div><h2>in 与 hasOwnProperty：判断属性是否存在</h2><p>想知道某个键在不在对象里，有两个常用写法，但它们的范围不同：</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span> };
-
-console.<span class="tok-f">log</span>(<span class="tok-s">'name'</span> <span class="tok-k">in</span> user);                   <span class="tok-c">// 输出: true</span>
-console.<span class="tok-f">log</span>(<span class="tok-s">'toString'</span> <span class="tok-k">in</span> user);               <span class="tok-c">// 输出: true</span>
-console.<span class="tok-f">log</span>(user.<span class="tok-f">hasOwnProperty</span>(<span class="tok-s">'name'</span>));      <span class="tok-c">// 输出: true</span>
-console.<span class="tok-f">log</span>(user.<span class="tok-f">hasOwnProperty</span>(<span class="tok-s">'toString'</span>));  <span class="tok-c">// 输出: false</span>
-console.<span class="tok-f">log</span>(Object.<span class="tok-f">hasOwn</span>(user, <span class="tok-s">'toString'</span>));  <span class="tok-c">// 输出: false</span></code></pre><p><code>in</code> 会沿着原型链（prototype chain）往上找，所以 <code>toString</code> 这种从 <code>Object.prototype</code> 继承来的方法也会被算作「存在」。<code>hasOwnProperty</code> 和 <code>Object.hasOwn</code> 只看对象自己身上的属性，不查原型。</p><p>大部分业务判断想问的是「这个对象自己有没有这个字段」，所以应该用 <code>Object.hasOwn</code>。它是较新的写法，比 <code>user.hasOwnProperty(...)</code> 更安全，因为对象自己也可能有一个叫 <code>hasOwnProperty</code> 的字段，把方法覆盖掉。</p><p>原型链是什么，第 11 章会展开。现在记住结论：**判断自有字段用 <code>Object.hasOwn</code>，<code>in</code> 会把继承来的也算进去**。这个差别不只影响 <code>toString</code>，数组的 <code>push</code>、<code>map</code> 也并不在数组自己身上，<code>'push' in []</code> 同样是 <code>true</code>。用 <code>in</code> 判断「这个对象有没有某个业务字段」时，很容易被这些内置方法误导。</p><h2>遍历对象：keys、values、entries</h2><p>数组用下标遍历（iteration），对象没有下标，要先拿到键、值或者键值对。三个方法分别给你这三种东西：</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span>, age: <span class="tok-n">18</span>, city: <span class="tok-s">'上海'</span> };
-
-console.<span class="tok-f">log</span>(Object.<span class="tok-f">keys</span>(user));     <span class="tok-c">// 输出: ['name', 'age', 'city']</span>
-console.<span class="tok-f">log</span>(Object.<span class="tok-f">values</span>(user));   <span class="tok-c">// 输出: ['小明', 18, '上海']</span>
-console.<span class="tok-f">log</span>(Object.<span class="tok-f">entries</span>(user));  <span class="tok-c">// 输出: [['name', '小明'], ['age', 18], ['city', '上海']]</span></code></pre><p>拿到数组之后，第 6 章的方法就都能用了。比如 <code>const scores = { 语文: 90, 数学: 95, 英语: 88 };</code>，<code>Object.values(scores).reduce((sum, n) =&gt; sum + n, 0)</code> 得到总分 <code>273</code>；<code>Object.keys(scores).filter(key =&gt; scores[key] &gt;= 90)</code> 得到 <code>['语文', '数学']</code>。对象负责按名字存，数组方法负责算，这是两者最常见的配合方式。</p><p>这三个方法都只返回对象自己的可枚举（enumerable）属性，不会把原型上的东西算进来。可枚举大致可以理解为「用普通赋值加上去的属性」，内置方法大多不可枚举。这也是它们比 <code>for...in</code> 更适合日常遍历的原因。</p><p>键的顺序也值得留意：整数形式的键会先按数值升序排，其他键按插入顺序排。这个规则和 <code>for...in</code> 类似，但业务代码最好不要依赖它。确实需要稳定顺序时，拿到 <code>Object.keys</code> 的结果后自己 <code>sort</code> 一次，比假设对象一定按写法排列可靠。</p><p><code>Object.entries</code> 配合解构可以同时拿到键和值，这段写法在第 12 章会正式讲，现在先照抄：</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span>, age: <span class="tok-n">18</span>, city: <span class="tok-s">'上海'</span> };
-
-Object.<span class="tok-f">entries</span>(user).<span class="tok-f">forEach</span>(([key, value]) =&gt; {
-  console.<span class="tok-f">log</span>(<span class="tok-s">`${key}: ${value}`</span>);
-});
-<span class="tok-c">// 输出:</span>
-<span class="tok-c">// name: 小明</span>
-<span class="tok-c">// age: 18</span>
-<span class="tok-c">// city: 上海</span></code></pre><h3>for...in 与它的原型坑</h3><p><code>for...in</code> 也能遍历对象，但它会连原型链上的可枚举属性一起遍历：</p><pre><code class="lang-js"><span class="tok-k">function</span> <span class="tok-f">Person</span>() {}
-Person.prototype.kind = <span class="tok-s">'human'</span>;
-
-<span class="tok-k">const</span> p = <span class="tok-k">new</span> <span class="tok-f">Person</span>();
-p.name = <span class="tok-s">'小明'</span>;
-
-<span class="tok-k">for</span> (<span class="tok-k">const</span> key <span class="tok-k">in</span> p) {
-  console.<span class="tok-f">log</span>(key);
-}
-<span class="tok-c">// 输出:</span>
-<span class="tok-c">// name</span>
-<span class="tok-c">// kind</span>
-
-<span class="tok-k">for</span> (<span class="tok-k">const</span> key <span class="tok-k">in</span> p) {
-  <span class="tok-k">if</span> (Object.<span class="tok-f">hasOwn</span>(p, key)) {
-    console.<span class="tok-f">log</span>(key, p[key]);
-  }
-}
-<span class="tok-c">// 输出: name 小明</span></code></pre><p>第一个循环把原型上的 <code>kind</code> 也打印出来了。第二个循环加了 <code>Object.hasOwn</code> 过滤，只处理对象自己的字段。</p><p>除了原型问题，<code>for...in</code> 的顺序也不完全可靠。整数形式的键会先按数值升序排，其他键按插入顺序，但规范并不保证所有情况。需要稳定顺序时，用 <code>Object.keys</code> 拿到数组再自己排。</p><p>日常遍历对象，优先用 <code>Object.entries</code> 或 <code>Object.keys</code>，<code>for...in</code> 只在很老的代码里见得到。</p><h2>解构：把字段一次取出来</h2><p>当你要从对象里取好几个字段时，一行解构比写三行赋值清楚：</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span>, age: <span class="tok-n">18</span>, city: <span class="tok-s">'上海'</span> };
-
-<span class="tok-k">const</span> { name, age } = user;
-console.<span class="tok-f">log</span>(name);          <span class="tok-c">// 输出: 小明</span>
-console.<span class="tok-f">log</span>(age);           <span class="tok-c">// 输出: 18</span>
-
-<span class="tok-k">const</span> { name: userName } = user;
-console.<span class="tok-f">log</span>(userName);      <span class="tok-c">// 输出: 小明</span>
-
-<span class="tok-k">const</span> { phone = <span class="tok-s">'未填写'</span> } = user;
-console.<span class="tok-f">log</span>(phone);         <span class="tok-c">// 输出: 未填写</span></code></pre><p><code>{ name, age }</code> 表示「从右边对象里取同名属性，赋给同名变量」。<code>{ name: userName }</code> 是重命名，把 <code>name</code> 的值赋给 <code>userName</code>。<code>{ phone = '未填写' }</code> 是默认值，只有当 <code>phone</code> 是 <code>undefined</code> 时才生效；如果值是 <code>null</code>，默认值不会触发。</p><p>这一章只需要会取第一层字段。解构最常见的场景其实是函数参数：<code>function greet({ name, age })</code> 可以直接在参数位置拆开对象，调用时仍然传整个对象。这样函数只声明自己用到的字段，读到函数签名就知道它依赖什么。嵌套解构、函数参数解构、剩余属性这些用法，第 12 章会系统展开。</p><h2>展开运算符合并对象</h2><p>两个对象合并，最常用的写法是展开（spread）：</p><pre><code class="lang-js"><span class="tok-k">const</span> base = { theme: <span class="tok-s">'light'</span>, lang: <span class="tok-s">'zh'</span>, fontSize: <span class="tok-n">14</span> };
-<span class="tok-k">const</span> custom = { theme: <span class="tok-s">'dark'</span>, fontSize: <span class="tok-n">16</span> };
-
-<span class="tok-k">const</span> config = { ...base, ...custom };
-console.<span class="tok-f">log</span>(config);
-<span class="tok-c">// 输出: { theme: 'dark', lang: 'zh', fontSize: 16 }</span></code></pre><p>规则是：<strong>同名属性，后面的覆盖前面的</strong>。<code>custom</code> 在 <code>base</code> 后面，所以 <code>theme</code> 和 <code>fontSize</code> 用了 <code>custom</code> 的值，<code>lang</code> 只有 <code>base</code> 有，保留下来。</p><p>顺序反过来，结果就完全不同：<code>{ ...custom, ...base }.theme</code> 会得到 <code>'light'</code>，因为这次 <code>base</code> 在后面。做「默认配置 + 用户配置」时，一定要把默认值放前面，用户配置放后面，否则用户的选择会被默认值盖掉。<code>Object.assign({}, base, custom)</code> 是等价的老写法，新代码用展开更直观。</p><h2>引用、浅拷贝与深拷贝</h2><p>第 2 章讲过，对象变量存的不是对象本身，而是引用（reference），也就是对象在内存里的地址。两个变量指向同一个对象时，改一个，另一个也会变：</p><pre><code class="lang-js"><span class="tok-k">const</span> original = { name: <span class="tok-s">'小明'</span>, tags: [<span class="tok-s">'a'</span>] };
-
-<span class="tok-k">const</span> same = original;
-same.name = <span class="tok-s">'小红'</span>;
-console.<span class="tok-f">log</span>(original.name);   <span class="tok-c">// 输出: 小红</span>
-
-<span class="tok-k">const</span> shallow = { ...original };
-shallow.tags.<span class="tok-f">push</span>(<span class="tok-s">'b'</span>);
-console.<span class="tok-f">log</span>(original.tags);   <span class="tok-c">// 输出: ['a', 'b']</span></code></pre><p><code>same = original</code> 只是复制了地址，两个名字指向同一个对象。<code>{ ...original }</code> 稍微好一点，它创建了一个新对象，但只复制第一层：<code>name</code> 是原始类型，复制后互不影响；<code>tags</code> 是数组，复制的是地址，所以 <code>shallow.tags</code> 和 <code>original.tags</code> 还是同一个数组。</p><p>这叫浅拷贝（shallow copy）。<code>{ ...obj }</code>、<code>Object.assign({}, obj)</code>、数组的 <code>slice()</code>、<code>[...arr]</code> 全是浅拷贝。函数传参也一样：把对象传进函数，函数里改属性，外面的原对象会变，因为传进去的是地址。想在函数里安全修改，先在函数开头复制一份，或者只返回新对象、不碰入参。</p><p>要真正断开所有层级，叫深拷贝（deep copy），用 <code>structuredClone</code>：</p><pre><code class="lang-js"><span class="tok-k">const</span> original = { name: <span class="tok-s">'小明'</span>, tags: [<span class="tok-s">'a'</span>], address: { city: <span class="tok-s">'上海'</span> } };
-<span class="tok-k">const</span> deep = <span class="tok-f">structuredClone</span>(original);
-
-deep.tags.<span class="tok-f">push</span>(<span class="tok-s">'b'</span>);
-deep.address.city = <span class="tok-s">'北京'</span>;
-
-console.<span class="tok-f">log</span>(original.tags);          <span class="tok-c">// 输出: ['a']</span>
-console.<span class="tok-f">log</span>(original.address.city);  <span class="tok-c">// 输出: 上海</span></code></pre><p><code>structuredClone</code> 是现代浏览器和 Node 17+ 自带的方法，不用装库。它能处理对象、数组、日期、Map、Set 等常见结构，但<strong>不能复制函数和 DOM 节点</strong>，遇到会抛 <code>DataCloneError</code>。</p><div class="callout callout-warn"><span class="callout-label">注意</span><p>判断要不要深拷贝，看数据里有没有嵌套的对象或数组。只有第一层原始类型时，浅拷贝就够了。很多「我明明只改了一个地方，另一个页面也跟着变」的 bug，根源都是该深拷贝时用了 <code>{ ...obj }</code>。</p></div><h2>可选链与空值合并：安全读取嵌套数据</h2><p>接口数据经常缺字段。直接读 <code>order.customer.address.city</code>，只要中间任何一层是 <code>null</code> 或 <code>undefined</code>，整个程序就抛错。</p><p>可选链（optional chaining）<code>?.</code> 的作用是：左边是 <code>null</code> 或 <code>undefined</code> 时，不再继续往下读，直接返回 <code>undefined</code>：</p><pre><code class="lang-js"><span class="tok-k">const</span> order = {
-  id: <span class="tok-n">1</span>,
-  customer: { name: <span class="tok-s">'小明'</span>, address: { city: <span class="tok-s">'上海'</span> } },
+console.<span class="tok-f">log</span>(<span class="tok-f">greet</span>(user));   <span class="tok-c">// 输出: 小明 今年 18 岁，住在上海</span></code></pre><p>现在函数只接收一个参数，字段按名字取，不靠位置。以后加一个 <code>phone</code> 字段，调用方式完全不用改。</p><p>数组和对象的区别可以这样记：数组用<strong>顺序</strong>找东西，第 0 个、第 1 个；对象用<strong>名字</strong>找东西，<code>name</code>、<code>age</code>。</p><p>一列同类数据用数组，一个东西的多个属性用对象。真实数据往往两者套在一起，第 6 章的订单就是这样。</p><h2>对象是什么：一个贴满标签的抽屉</h2><p>人话定义：对象就是一堆「标签 + 内容」的集合，每个标签叫键（key），标签下的内容叫值（value）。</p><p>生活类比：家里的药箱，每一格外面贴着「感冒药」「创可贴」「体温计」。你不需要记住第几格，只要看标签就能找到东西。</p><pre><code class="lang-js"><span class="tok-k">const</span> user = {
+  name: <span class="tok-s">'小明'</span>,        <span class="tok-c">// 键是 name，值是 '小明'</span>
+  age: <span class="tok-n">18</span>,             <span class="tok-c">// 键是 age，值是 18</span>
+  isVip: <span class="tok-k">false</span>,        <span class="tok-c">// 值可以是布尔</span>
+  tags: [<span class="tok-s">'前端'</span>],      <span class="tok-c">// 值可以是数组</span>
 };
 
-console.<span class="tok-f">log</span>(order.customer?.address?.city);      <span class="tok-c">// 输出: 上海</span>
-console.<span class="tok-f">log</span>(order.payment?.method);              <span class="tok-c">// 输出: undefined</span>
-console.<span class="tok-f">log</span>(order.payment?.method ?? <span class="tok-s">'未支付'</span>);  <span class="tok-c">// 输出: 未支付</span>
+console.<span class="tok-f">log</span>(user.name);   <span class="tok-c">// 输出: 小明</span></code></pre><p>大括号 <code>{}</code> 是对象的标志，键和值之间用冒号，多个属性之间用逗号。</p><p>最后一对键值对后面可以加逗号，也可以不加。团队里通常统一加，因为以后加新字段时不用再补上一行。</p><p>值可以是任何类型：数字、字符串、数组，甚至另一个对象。对象里再放对象，叫嵌套对象，接口数据几乎都长这样。</p><h2>创建对象：键值对</h2><p>除了直接写大括号，还可以先建空对象再往里加：</p><pre><code class="lang-js"><span class="tok-k">const</span> user = {};          <span class="tok-c">// 先建一个空抽屉</span>
 
-<span class="tok-k">const</span> count = <span class="tok-n">0</span>;
-console.<span class="tok-f">log</span>(count ?? <span class="tok-n">10</span>);   <span class="tok-c">// 输出: 0</span>
-console.<span class="tok-f">log</span>(count || <span class="tok-n">10</span>);   <span class="tok-c">// 输出: 10</span></code></pre><p>空值合并（nullish coalescing）<code>??</code> 只在左边是 <code>null</code> 或 <code>undefined</code> 时取右边。<code>||</code> 会把 <code>0</code>、<code>''</code>、<code>false</code> 也当成「没有值」，所以数量是 <code>0</code> 时会被错误地替换成默认值。第 3 章讲过这个区别，处理价格、数量、开关时优先用 <code>??</code>。</p><p><code>?.</code> 还可以用在方法调用上：<code>obj.getName?.()</code> 表示「方法存在就调用，不存在就返回 <code>undefined</code>」。读取数组元素也可以 <code>list?.[0]</code>，注意方括号前要有一个点。</p><h2>JSON：字符串与对象互转</h2><p>程序之间传数据，不能直接传对象，要转成文本。JSON（JavaScript Object Notation）就是这种文本格式，长得几乎和对象字面量一样，但更严格：键必须用双引号，字符串也只能用双引号；最后一个属性后面不能有逗号；不能写注释；不能出现 <code>undefined</code>、函数和 <code>NaN</code>。手写 JSON 时按对象的习惯写，很容易因为单引号或尾逗号解析失败。</p><p>浏览器和 Node 都自带 <code>JSON</code> 对象，不用安装任何东西。它不是 JS 语言的一部分语法，而是一套独立的文本格式，只是恰好能被 JS 直接解析。</p><p>两个方法负责互转：</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span>, age: <span class="tok-n">18</span>, tags: [<span class="tok-s">'a'</span>, <span class="tok-s">'b'</span>] };
+user.name = <span class="tok-s">'小明'</span>;       <span class="tok-c">// 贴一个标签，放东西进去</span>
+user.age = <span class="tok-n">18</span>;
+console.<span class="tok-f">log</span>(user);        <span class="tok-c">// 输出: { name: '小明', age: 18 }</span></code></pre><p>属性名一般是合法的英文名字，可以直接写。带空格、连字符，或者以数字开头时，<strong>必须加引号</strong>：</p><pre><code class="lang-js"><span class="tok-k">const</span> user = {
+  <span class="tok-s">'favorite-color'</span>: <span class="tok-s">'blue'</span>,   <span class="tok-c">// 带连字符，必须加引号</span>
+  <span class="tok-s">'喜欢的食物'</span>: <span class="tok-s">'饺子'</span>,        <span class="tok-c">// 中文也建议加引号</span>
+};
+console.<span class="tok-f">log</span>(user[<span class="tok-s">'favorite-color'</span>]);   <span class="tok-c">// 输出: blue</span></code></pre><p>访问这种键不能用点号，只能用方括号。写成 <code>user.favorite-color</code>，JS 会把它理解成 <code>user.favorite</code> 减去 <code>color</code>，得到 <code>NaN</code>。</p><h2>点号与方括号：两种取法</h2><p>人话定义：点号用来取固定的属性名，方括号里可以放变量，用来取「名字事先不知道」的属性。</p><p>生活类比：点号像直接喊出标签上的字；方括号像拿着一张写着名字的纸条，先看纸条，再按纸条上的名字找。</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span>, age: <span class="tok-n">18</span> };
 
-<span class="tok-k">const</span> json = JSON.<span class="tok-f">stringify</span>(user);
-console.<span class="tok-f">log</span>(json);
-<span class="tok-c">// 输出: {&quot;name&quot;:&quot;小明&quot;,&quot;age&quot;:18,&quot;tags&quot;:[&quot;a&quot;,&quot;b&quot;]}</span>
+console.<span class="tok-f">log</span>(user.name);     <span class="tok-c">// 输出: 小明   点号，名字写死在代码里</span>
+console.<span class="tok-f">log</span>(user[<span class="tok-s">'age'</span>]);   <span class="tok-c">// 输出: 18     方括号里写字符串</span>
 
-<span class="tok-k">const</span> back = JSON.<span class="tok-f">parse</span>(json);
-console.<span class="tok-f">log</span>(back.name);    <span class="tok-c">// 输出: 小明</span>
-console.<span class="tok-f">log</span>(<span class="tok-k">typeof</span> back);  <span class="tok-c">// 输出: object</span></code></pre><p><code>JSON.stringify</code> 把对象变成字符串，<code>JSON.parse</code> 把字符串变回对象。接口请求时把参数 <code>stringify</code> 后发出去，收到响应再用 <code>parse</code> 解析，这是前后端通信的标准动作，第 16 章会实际用到。</p><p>调试时想看格式化的 JSON，给 <code>stringify</code> 传第三个参数：<code>JSON.stringify(user, null, 2)</code>。第二个参数传 <code>null</code> 表示不过滤字段，第三个参数 <code>2</code> 表示缩进两个空格，输出会变成带换行和缩进的多行文本，字段一多就很好读。不传缩进时得到的是一整行，适合放进请求体，不适合人眼检查。</p><h3>JSON 转换的四个坑</h3><p>JSON 只支持六种值：字符串、数字、布尔、<code>null</code>、数组、对象。其他东西在转换时会被处理掉：</p><pre><code class="lang-js">console.<span class="tok-f">log</span>(JSON.<span class="tok-f">stringify</span>({ a: <span class="tok-k">undefined</span>, b: <span class="tok-k">function</span> () {}, c: <span class="tok-f">Symbol</span>(<span class="tok-s">'id'</span>) }));
-<span class="tok-c">// 输出: {}</span>
+<span class="tok-k">const</span> key = <span class="tok-s">'age'</span>;          <span class="tok-c">// 名字存在变量里</span>
+console.<span class="tok-f">log</span>(user[key]);     <span class="tok-c">// 输出: 18     先取变量的值，再找属性</span>
+console.<span class="tok-f">log</span>(user.key);      <span class="tok-c">// 输出: undefined   找的是名叫 key 的属性</span></code></pre><p>最后两行是关键区别。<code>user.key</code> 永远去找一个名字叫 <code>key</code> 的属性，和变量 <code>key</code> 没有关系。</p><p><code>user[key]</code> 会先取出变量 <code>key</code> 的值 <code>'age'</code>，再去找 <code>age</code> 属性。这就是「动态键名」。</p><p>选择规则只有一条：<strong>键名写死的用点号，键名存在变量里的用方括号</strong>。</p><p>读配置时这个区别特别明显：<code>config.theme</code> 一眼就知道在读主题；而表单字段、表格列这种名字来自变量的，只能写 <code>config[key]</code>。</p><h2>增、删、改、查</h2><p>对象的属性可以随时增加、修改、删除，就像抽屉可以贴新标签、换内容、撕标签：</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span>, age: <span class="tok-n">18</span> };
 
-console.<span class="tok-f">log</span>(JSON.<span class="tok-f">stringify</span>([<span class="tok-k">undefined</span>, <span class="tok-k">function</span> () {}]));
-<span class="tok-c">// 输出: [null,null]</span>
+user.city = <span class="tok-s">'上海'</span>;      <span class="tok-c">// 新增：贴一个新标签</span>
+user.age = <span class="tok-n">19</span>;           <span class="tok-c">// 修改：换掉里面的内容</span>
+<span class="tok-k">delete</span> user.city;        <span class="tok-c">// 删除：把标签撕掉</span>
 
-console.<span class="tok-f">log</span>(JSON.<span class="tok-f">stringify</span>({ createdAt: <span class="tok-k">new</span> <span class="tok-f">Date</span>(<span class="tok-s">'2024-01-01T00:00:00Z'</span>) }));
-<span class="tok-c">// 输出: {&quot;createdAt&quot;:&quot;2024-01-01T00:00:00.000Z&quot;}</span></code></pre><p>四个必须记住的点：</p><ol><li>对象里的 <code>undefined</code>、函数、Symbol 会被<strong>直接丢掉</strong>，所以 <code>{}</code>。</li><li>数组里的 <code>undefined</code> 和函数不能丢位置，会被转成 <code>null</code>。</li><li><code>Date</code> 会变成 ISO 格式的字符串。<code>JSON.parse</code> 回来之后它还是字符串，不会自动变回 <code>Date</code>，需要手动 <code>new Date(str)</code>。</li><li>对象里有循环引用时 <code>stringify</code> 会直接抛错。循环引用就是「对象的属性又指回对象自己」，比如 <code>const node = { name: 'a' }; node.self = node;</code> 之后再序列化，会得到 <code>TypeError: Converting circular structure to JSON</code>。接口数据一般不会有，但自己组装缓存、树形菜单或父子关系时可能遇到，构造时要避免把父对象塞进子对象。</li></ol><p><code>JSON.parse</code> 遇到不合法的文本会抛 <code>SyntaxError</code>，所以解析外部数据要包 <code>try/catch</code>：</p><pre><code class="lang-js"><span class="tok-k">function</span> <span class="tok-f">safeParse</span>(text, fallback = <span class="tok-k">null</span>) {
-  <span class="tok-k">try</span> {
-    <span class="tok-k">return</span> JSON.<span class="tok-f">parse</span>(text);
-  } <span class="tok-k">catch</span> {
-    <span class="tok-k">return</span> fallback;
+console.<span class="tok-f">log</span>(user);       <span class="tok-c">// 输出: { name: '小明', age: 19 }</span>
+console.<span class="tok-f">log</span>(user.city);  <span class="tok-c">// 输出: undefined</span></code></pre><p>读取不存在的属性不会报错，只会返回 <code>undefined</code>。但如果你在 <code>undefined</code> 上继续往下读，就会炸：</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span> };
+console.<span class="tok-f">log</span>(user.address.city);
+<span class="tok-c">// TypeError: Cannot read properties of undefined (reading 'city')</span></code></pre><p>翻译过来是：「无法读取 undefined 的属性 city」。因为 <code>user.address</code> 先得到 <code>undefined</code>，再对 <code>undefined</code> 取 <code>.city</code>，等于让一个不存在的对象交出属性。</p><p>日常业务里很少真的用 <code>delete</code>，更常见的做法是把值设成 <code>null</code>，保留字段结构，让下游知道「这个字段存在，但暂时没有值」。</p><div class="callout callout-warn"><span class="callout-label">注意</span><p><code>const</code> 声明的对象依然可以增删改属性。<code>const</code> 锁的是「这个名字不能指向别的对象」：<code>user = {}</code> 会报错，<code>user.name = '小红'</code> 不会。第 2 章讲过这一点，处理接口数据时每天都会遇到。</p></div><h2>方法：对象里的函数</h2><p>人话定义：当一个属性的值是函数时，这个属性叫方法（method）。</p><p>生活类比：抽屉里不只能放东西，还能放一张写着「怎么做」的说明书。你打开抽屉拿到说明书，照着做就行。</p><pre><code class="lang-js"><span class="tok-k">const</span> user = {
+  name: <span class="tok-s">'小明'</span>,
+  <span class="tok-f">sayHi</span>() {                          <span class="tok-c">// 方法：对象里的函数</span>
+    console.<span class="tok-f">log</span>(<span class="tok-s">'我是'</span> + <span class="tok-k">this</span>.name);  <span class="tok-c">// this 指这个对象自己</span>
+  },
+};
+
+user.<span class="tok-f">sayHi</span>();   <span class="tok-c">// 输出: 我是小明</span></code></pre><p><code>sayHi() { ... }</code> 是 <code>sayHi: function () { ... }</code> 的简写。调用时写 <code>user.sayHi()</code>，前面必须带对象名。</p><p>里面的 <code>this</code> 指「调用这个方法的对象」，现在先照抄。第 10 章会专门讲它，包括它为什么会丢。</p><h2>属性简写</h2><p>当变量名和属性名相同时，可以只写一个名字：</p><pre><code class="lang-js"><span class="tok-k">const</span> name = <span class="tok-s">'小明'</span>;
+<span class="tok-k">const</span> age = <span class="tok-n">18</span>;
+
+<span class="tok-k">const</span> user = { name, age };   <span class="tok-c">// 等于 { name: name, age: age }</span>
+console.<span class="tok-f">log</span>(user);            <span class="tok-c">// 输出: { name: '小明', age: 18 }</span></code></pre><p>这种写法在函数返回对象时特别常见：函数里已经算好了 <code>name</code> 和 <code>age</code> 两个变量，返回时直接 <code>{ name, age }</code>，不用再抄一遍冒号。</p><p>注意别和「返回对象要加小括号」搞混：<code>const make = (name) =&gt; ({ name });</code> 里的小括号是箭头函数的语法要求，属性简写是另一回事。</p><h2>解构赋值</h2><p>人话定义：解构（destructuring）就是按名字把对象里的属性一次取出来，分别装进变量。</p><p>生活类比：搬家时你按箱子上的标签，把「厨房」「卧室」「书房」的东西分别放进对应的柜子，不用一件件翻。</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span>, age: <span class="tok-n">18</span>, city: <span class="tok-s">'上海'</span> };
+
+<span class="tok-k">const</span> { name, age } = user;        <span class="tok-c">// 取出同名字段</span>
+console.<span class="tok-f">log</span>(name);                 <span class="tok-c">// 输出: 小明</span>
+
+<span class="tok-k">const</span> { name: userName } = user;   <span class="tok-c">// 改名：把 name 装进 userName</span>
+console.<span class="tok-f">log</span>(userName);             <span class="tok-c">// 输出: 小明</span></code></pre><p>冒号左边是对象里的键，右边是新变量名。<code>{ name: userName }</code> 读作「把 name 的值赋给 userName」。</p><p>还可以给默认值，字段不存在时用得上：</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span> };
+<span class="tok-k">const</span> { phone = <span class="tok-s">'未填写'</span> } = user;   <span class="tok-c">// 没有 phone 就用默认值</span>
+console.<span class="tok-f">log</span>(phone);                  <span class="tok-c">// 输出: 未填写</span></code></pre><p>和函数默认参数一样，只有值是 <code>undefined</code> 时才生效；如果字段是 <code>null</code>，拿到还是 <code>null</code>。</p><p>解构最常见的场景其实是函数参数：<code>function greet({ name })</code> 可以直接在参数位置拆开对象，调用时仍然传整个对象。第 12 章会系统展开。</p><h2>展开运算符</h2><p>人话定义：展开（spread）就是把一个对象的属性「铺开」，复制到新对象里。写法是三个点 <code>...</code>。</p><p>生活类比：把两个抽屉的东西倒进一个新抽屉。遇到同名标签，后倒进去的会把前面的盖住。</p><pre><code class="lang-js"><span class="tok-k">const</span> base = { theme: <span class="tok-s">'light'</span>, lang: <span class="tok-s">'zh'</span> };   <span class="tok-c">// 默认配置</span>
+<span class="tok-k">const</span> custom = { theme: <span class="tok-s">'dark'</span> };              <span class="tok-c">// 用户配置</span>
+
+<span class="tok-k">const</span> config = { ...base, ...custom };   <span class="tok-c">// 后面的覆盖前面的</span>
+console.<span class="tok-f">log</span>(config);   <span class="tok-c">// 输出: { theme: 'dark', lang: 'zh' }</span></code></pre><p>顺序很重要。<code>theme</code> 两边都有，<code>custom</code> 在后面，所以最终是 <code>dark</code>；<code>lang</code> 只有 <code>base</code> 有，保留下来。</p><p>做「默认配置 + 用户配置」时，一定要默认值在前、用户配置在后。反过来写，用户的选择会被默认值盖掉，而且不会报错。</p><p>旧代码里可能见到 <code>Object.assign({}, base, custom)</code>，效果一样，新代码用展开更直观。</p><h2>遍历对象：keys、values、entries</h2><p>数组有下标可以遍历，对象没有下标，要先拿到键、值或者键值对。三个方法分别给你这三种东西：</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span>, age: <span class="tok-n">18</span> };
+
+console.<span class="tok-f">log</span>(Object.<span class="tok-f">keys</span>(user));     <span class="tok-c">// 输出: ['name', 'age']</span>
+console.<span class="tok-f">log</span>(Object.<span class="tok-f">values</span>(user));   <span class="tok-c">// 输出: ['小明', 18]</span>
+console.<span class="tok-f">log</span>(Object.<span class="tok-f">entries</span>(user));  <span class="tok-c">// 输出: [['name', '小明'], ['age', 18]]</span></code></pre><p>拿到数组之后，第 6 章的方法就都能用了。比如统计总分：<code>Object.values(scores).reduce((sum, n) =&gt; sum + n, 0)</code>。</p><p><code>Object.entries</code> 配合解构，可以同时拿到键和值：</p><pre><code class="lang-js">Object.<span class="tok-f">entries</span>({ a: <span class="tok-n">1</span>, b: <span class="tok-n">2</span> }).<span class="tok-f">forEach</span>(([key, value]) =&gt; {
+  console.<span class="tok-f">log</span>(key, value);   <span class="tok-c">// 输出: a 1 / b 2</span>
+});</code></pre><p>这三个方法都只返回对象<strong>自己</strong>的属性，不会把原型上的东西算进来。这也是它们比 <code>for...in</code> 更适合日常遍历的原因。</p><h2>for...in 的坑</h2><p><code>for...in</code> 也能遍历对象，但它会沿着原型链一起找，把继承来的属性也算进去。</p><p>原型链可以理解成对象身上连着的一条「公共仓库链」，<code>toString</code> 这类内置方法就放在公共仓库里，第 11 章会展开。</p><pre><code class="lang-js"><span class="tok-k">function</span> <span class="tok-f">Person</span>() {}
+Person.prototype.kind = <span class="tok-s">'human'</span>;   <span class="tok-c">// 挂在公共仓库上</span>
+<span class="tok-k">const</span> p = <span class="tok-k">new</span> <span class="tok-f">Person</span>();
+p.name = <span class="tok-s">'小明'</span>;                    <span class="tok-c">// 自己的属性</span>
+
+<span class="tok-k">for</span> (<span class="tok-k">const</span> key <span class="tok-k">in</span> p) {
+  console.<span class="tok-f">log</span>(key);   <span class="tok-c">// 输出: name / kind   多了一个</span>
+}</code></pre><p>第一个循环把原型上的 <code>kind</code> 也打印出来了。业务上你只关心 <code>name</code>，多出来的键会让统计、渲染都出错。</p><p>修法是加一层判断，只处理对象自己的属性：</p><pre><code class="lang-js"><span class="tok-k">for</span> (<span class="tok-k">const</span> key <span class="tok-k">in</span> p) {
+  <span class="tok-k">if</span> (Object.<span class="tok-f">hasOwn</span>(p, key)) {   <span class="tok-c">// 只要自己的属性</span>
+    console.<span class="tok-f">log</span>(key);            <span class="tok-c">// 输出: name</span>
   }
-}
+}</code></pre><p>日常遍历对象，优先用 <code>Object.keys</code> 或 <code>Object.entries</code>，<code>for...in</code> 只在很老的代码里见得到。</p><h2>in 与 hasOwnProperty</h2><p>人话定义：<code>in</code> 判断属性在不在，会查整条原型链；<code>Object.hasOwn</code> 只查对象自己身上有没有。</p><p>生活类比：<code>in</code> 是问「整个家族有没有这个人」，<code>hasOwn</code> 是问「你的户口本上有没有这个人」。</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span> };
 
-console.<span class="tok-f">log</span>(<span class="tok-f">safeParse</span>(<span class="tok-s">'{&quot;a&quot;:1}'</span>));   <span class="tok-c">// 输出: { a: 1 }</span>
-console.<span class="tok-f">log</span>(<span class="tok-f">safeParse</span>(<span class="tok-s">'坏数据'</span>));     <span class="tok-c">// 输出: null</span></code></pre><p>不要直接 <code>JSON.parse(localStorage.getItem('data'))</code>，因为用户第一次打开页面时 <code>getItem</code> 返回 <code>null</code>，<code>JSON.parse(null)</code> 虽然返回 <code>null</code> 不报错，但存了坏数据时就会炸。统一走一个 <code>safeParse</code> 更稳。</p><div class="callout callout-warn"><span class="callout-label">注意</span><p><code>JSON.parse(JSON.stringify(obj))</code> 常被当成「一行深拷贝」，但它会丢 <code>undefined</code>、函数、Symbol，把 <code>Date</code> 变成字符串，还不能处理循环引用。只有数据是纯 JSON 结构时才能这么用。真正的深拷贝用 <code>structuredClone</code>。</p></div><h2>Object.freeze：冻结对象</h2><p>如果某个配置对象声明后就不该再改，可以用 <code>Object.freeze</code> 冻结：</p><pre><code class="lang-js"><span class="tok-k">const</span> config = Object.<span class="tok-f">freeze</span>({ api: <span class="tok-s">'https://example.com'</span>, retry: <span class="tok-n">3</span> });
+console.<span class="tok-f">log</span>(<span class="tok-s">'name'</span> <span class="tok-k">in</span> user);                   <span class="tok-c">// 输出: true</span>
+console.<span class="tok-f">log</span>(<span class="tok-s">'toString'</span> <span class="tok-k">in</span> user);               <span class="tok-c">// 输出: true   继承来的</span>
+console.<span class="tok-f">log</span>(Object.<span class="tok-f">hasOwn</span>(user, <span class="tok-s">'name'</span>));      <span class="tok-c">// 输出: true</span>
+console.<span class="tok-f">log</span>(Object.<span class="tok-f">hasOwn</span>(user, <span class="tok-s">'toString'</span>));  <span class="tok-c">// 输出: false</span></code></pre><p><code>toString</code> 这种从 <code>Object.prototype</code> 继承来的方法，用 <code>in</code> 判断也算「存在」，这不是你想要的结果。</p><p>老代码里常见 <code>user.hasOwnProperty('name')</code>，但对象自己也可能有一个叫 <code>hasOwnProperty</code> 的字段，把方法覆盖掉。所以新代码统一用 <code>Object.hasOwn(user, 'name')</code>。</p><p>这个差别不只影响 <code>toString</code>：数组的 <code>push</code>、<code>map</code> 也不在数组自己身上，<code>'push' in []</code> 同样是 <code>true</code>。</p><h2>浅拷贝与深拷贝</h2><p>第 2 章讲过，对象变量存的不是对象本身，而是引用（reference），也就是对象在内存里的地址。</p><p>生活类比：浅拷贝像复印一份目录，但目录里写的「去 302 房间拿东西」还是同一个房间；深拷贝是把 302 房间里的东西也复制一套。</p><pre><code class="lang-js"><span class="tok-k">const</span> original = { name: <span class="tok-s">'小明'</span>, tags: [<span class="tok-s">'a'</span>] };
 
-config.retry = <span class="tok-n">5</span>;
-console.<span class="tok-f">log</span>(config.retry);              <span class="tok-c">// 输出: 3</span>
-console.<span class="tok-f">log</span>(Object.<span class="tok-f">isFrozen</span>(config));   <span class="tok-c">// 输出: true</span>
+<span class="tok-k">const</span> shallow = { ...original };   <span class="tok-c">// 浅拷贝，只复制第一层</span>
+shallow.name = <span class="tok-s">'小红'</span>;              <span class="tok-c">// 改第一层：原对象不受影响</span>
+shallow.tags.<span class="tok-f">push</span>(<span class="tok-s">'b'</span>);            <span class="tok-c">// 改嵌套数组：原对象也变了</span>
 
-<span class="tok-k">const</span> state = Object.<span class="tok-f">freeze</span>({ user: { name: <span class="tok-s">'小明'</span> } });
-state.user.name = <span class="tok-s">'小红'</span>;
-console.<span class="tok-f">log</span>(state.user.name);           <span class="tok-c">// 输出: 小红</span></code></pre><p>冻结后给属性赋值不会生效：在浏览器的普通脚本里是静默失败，在严格模式（模块、<code>class</code> 内部）会抛 <code>TypeError</code>。所以不能指望它「报错提醒你」，它只是让值保持不变。</p><p><code>Object.freeze</code> 是<strong>浅冻结</strong>，只锁第一层。<code>state.user</code> 这个嵌套对象仍然可以改。要真正冻结整棵树，得递归调用 <code>Object.freeze</code>，或者接受这个限制，只冻结确实需要保护的顶层配置。</p><p>它适合用在两种地方：一种是常量表，比如状态码到文案的映射；另一种是初始化后就不该变的配置。对于会被用户操作的数据，不要冻结，否则后面的更新逻辑会静默失效，排查起来很费劲。</p><h2>常见误区清单</h2><div class="table-wrap"><table><thead><tr><th>写法</th><th>结果</th><th>为什么</th></tr></thead><tbody><tr><td><code>const key = 'age'; user.key</code></td><td><code>undefined</code></td><td>点访问找的是字面量 <code>&quot;key&quot;</code>，动态键要用 <code>user[key]</code></td></tr><tr><td><code>'toString' in {}</code></td><td><code>true</code></td><td><code>in</code> 会查原型链，自有属性用 <code>Object.hasOwn</code></td></tr><tr><td><code>{ ...obj }</code> 当成深拷贝</td><td>嵌套对象仍共享</td><td>展开只复制第一层</td></tr><tr><td><code>JSON.stringify({ a: undefined })</code></td><td><code>'{}'</code></td><td>对象里的 <code>undefined</code> 被丢掉</td></tr><tr><td><code>JSON.parse</code> 后的日期字段</td><td>仍是字符串</td><td>JSON 没有日期类型，要手动 <code>new Date</code></td></tr><tr><td>循环引用对象 <code>stringify</code></td><td>抛 <code>TypeError</code></td><td>无法表示环状结构</td></tr><tr><td><code>Object.freeze</code> 后改嵌套字段</td><td>仍然成功</td><td><code>freeze</code> 是浅冻结</td></tr><tr><td>读取 <code>user.address.city</code></td><td>抛 <code>TypeError</code></td><td><code>address</code> 是 <code>undefined</code>，用 <code>?.</code> 或先判断</td></tr><tr><td><code>{} === {}</code></td><td><code>false</code></td><td>两个不同的对象地址不同，比较内容要逐字段或转 JSON</td></tr><tr><td><code>for...in</code> 遍历对象</td><td>可能多出原型属性</td><td>加 <code>Object.hasOwn</code> 过滤，或用 <code>Object.keys</code></td></tr><tr><td><code>user.hasOwnProperty</code> 被字段覆盖</td><td>调用报错</td><td>用 <code>Object.hasOwn(user, key)</code></td></tr><tr><td>合并配置时默认值放后面</td><td>用户配置被覆盖</td><td>后面的同名属性会覆盖前面的</td></tr></tbody></table></div><h2>通勤自测</h2><details class="quiz"><summary>下面这段代码输出什么？</summary><div class="quiz-body"><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span>, age: <span class="tok-n">18</span> };
+console.<span class="tok-f">log</span>(original.name);   <span class="tok-c">// 输出: 小明</span>
+console.<span class="tok-f">log</span>(original.tags);   <span class="tok-c">// 输出: ['a', 'b']</span></code></pre><p><code>name</code> 是字符串，复制后互不影响；<code>tags</code> 是数组，复制的还是地址，所以两份指向同一个数组。</p><p><code>{ ...obj }</code>、<code>Object.assign({}, obj)</code>、数组的 <code>slice()</code> 都是浅拷贝。</p><p>要每一层都独立，用 <code>structuredClone</code>：</p><pre><code class="lang-js"><span class="tok-k">const</span> original = { name: <span class="tok-s">'小明'</span>, tags: [<span class="tok-s">'a'</span>] };
+<span class="tok-k">const</span> deep = <span class="tok-f">structuredClone</span>(original);   <span class="tok-c">// 每一层都复制</span>
+
+deep.tags.<span class="tok-f">push</span>(<span class="tok-s">'b'</span>);
+console.<span class="tok-f">log</span>(original.tags);   <span class="tok-c">// 输出: ['a']   完全独立</span></code></pre><p><code>structuredClone</code> 是现代浏览器和 Node 17 以上自带的方法，不用装库。它不能复制函数，遇到函数会抛 <code>DataCloneError</code>，翻译过来是「数据无法克隆」。</p><p>判断标准很简单：数据里有没有嵌套的对象或数组。只有第一层原始类型时，浅拷贝就够了。</p><h2>JSON：对象与字符串互转</h2><p>程序之间传数据，不能直接传对象，要转成文本。JSON（JavaScript Object Notation）就是这种文本格式，中文叫「JavaScript 对象表示法」。</p><p>生活类比：寄快递。对象不能直接塞进信封，要先装箱（转成字符串）；对方收到后再拆箱（转回对象）。</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span>, age: <span class="tok-n">18</span> };
+
+<span class="tok-k">const</span> text = JSON.<span class="tok-f">stringify</span>(user);   <span class="tok-c">// 对象 -&gt; 字符串</span>
+console.<span class="tok-f">log</span>(text);                    <span class="tok-c">// 输出: {&quot;name&quot;:&quot;小明&quot;,&quot;age&quot;:18}</span>
+
+<span class="tok-k">const</span> back = JSON.<span class="tok-f">parse</span>(text);        <span class="tok-c">// 字符串 -&gt; 对象</span>
+console.<span class="tok-f">log</span>(back.name);               <span class="tok-c">// 输出: 小明</span></code></pre><p><code>JSON.stringify</code> 负责打包，<code>JSON.parse</code> 负责拆箱。接口请求和响应就是这套动作，第 16 章会实际用到。</p><p>JSON 比对象字面量严格：键必须用双引号，字符串也只能用双引号，最后一个属性后面不能有逗号，也不能写注释。手写时按 JS 对象习惯写，很容易解析失败。</p><p>对于「会消失的东西」，必须专门记：</p><pre><code class="lang-js">console.<span class="tok-f">log</span>(JSON.<span class="tok-f">stringify</span>({ a: <span class="tok-k">undefined</span>, b: () =&gt; {} }));  <span class="tok-c">// 输出: {}</span>
+console.<span class="tok-f">log</span>(JSON.<span class="tok-f">stringify</span>([<span class="tok-k">undefined</span>, () =&gt; {}]));           <span class="tok-c">// 输出: [null,null]</span>
+console.<span class="tok-f">log</span>(JSON.<span class="tok-f">stringify</span>({ d: <span class="tok-k">new</span> <span class="tok-f">Date</span>(<span class="tok-s">'2024-01-01'</span>) }));   <span class="tok-c">// 日期变字符串</span></code></pre><p>三条规则：</p><ol><li>对象里的 <code>undefined</code>、函数、Symbol 会被直接丢掉</li><li>数组里的 <code>undefined</code> 和函数不能丢位置，会被转成 <code>null</code></li><li>日期会变成 ISO 格式的字符串，<code>parse</code> 回来还是字符串，要手动 <code>new Date(str)</code> 才能变回日期</li></ol><p>调试时想看排版好的 JSON，用 <code>JSON.stringify(user, null, 2)</code>，第三个参数表示缩进两个空格。第二个参数传 <code>null</code> 表示不过滤字段。</p><h2>可选链：安全读取嵌套数据</h2><p>人话定义：可选链 <code>?.</code> 在左边是 <code>null</code> 或 <code>undefined</code> 时，立刻停下，返回 <code>undefined</code>，不再往下读。</p><p>生活类比：走廊里遇到一扇锁着的门，就停在这里，不要硬闯。硬闯的结果就是报错、页面白屏。</p><pre><code class="lang-js"><span class="tok-k">const</span> order = { customer: { name: <span class="tok-s">'小明'</span> } };
+
+console.<span class="tok-f">log</span>(order.customer?.name);              <span class="tok-c">// 输出: 小明</span>
+console.<span class="tok-f">log</span>(order.payment?.method);             <span class="tok-c">// 输出: undefined</span>
+console.<span class="tok-f">log</span>(order.payment?.method ?? <span class="tok-s">'未支付'</span>);  <span class="tok-c">// 输出: 未支付</span></code></pre><p><code>order.payment</code> 不存在，但 <code>?.</code> 让它在 <code>undefined</code> 处停下，所以不会报错。</p><p>后面的 <code>??</code> 叫空值合并，只在左边是 <code>null</code> 或 <code>undefined</code> 时取右边。它和 <code>||</code> 的区别第 3 章讲过：数量是 0 时，<code>||</code> 会错误地替换成默认值。</p><p><code>?.</code> 还能用在方法调用和数组取值上：<code>obj.getName?.()</code> 表示方法存在才调用，<code>list?.[0]</code> 表示数组存在才取第一个。方括号前那个点不能省。</p><h2>常见误区清单</h2><div class="table-wrap"><table><thead><tr><th>写法</th><th>结果</th><th>原因</th></tr></thead><tbody><tr><td><code>const key = 'age'; user.key</code></td><td><code>undefined</code></td><td>点号找的是字面量 <code>key</code>，动态键要用 <code>user[key]</code></td></tr><tr><td><code>'toString' in {}</code></td><td><code>true</code></td><td><code>in</code> 会查原型链，自有属性用 <code>Object.hasOwn</code></td></tr><tr><td><code>{ ...obj }</code> 当成深拷贝</td><td>嵌套对象仍共享</td><td>展开只复制第一层</td></tr><tr><td><code>JSON.stringify({ a: undefined })</code></td><td><code>'{}'</code></td><td>对象里的 <code>undefined</code> 被丢掉</td></tr><tr><td><code>JSON.parse</code> 后的日期字段</td><td>仍是字符串</td><td>JSON 没有日期类型，要手动 <code>new Date</code></td></tr><tr><td><code>JSON.parse('{a:1}')</code></td><td>抛 <code>SyntaxError</code></td><td>JSON 的键必须用双引号</td></tr><tr><td>读取 <code>user.address.city</code></td><td>抛 <code>TypeError</code></td><td><code>address</code> 是 <code>undefined</code>，用 <code>?.</code> 或先判断</td></tr><tr><td><code>{} === {}</code></td><td><code>false</code></td><td>两个对象地址不同，比较内容要逐字段或转 JSON</td></tr><tr><td><code>for...in</code> 遍历对象</td><td>可能多出原型属性</td><td>加 <code>Object.hasOwn</code> 过滤，或用 <code>Object.keys</code></td></tr><tr><td>合并配置时默认值放后面</td><td>用户配置被覆盖</td><td>后面的同名属性覆盖前面的</td></tr><tr><td>对象里写 <code>'favorite-color'</code> 却用点取</td><td>得到 <code>NaN</code> 或报错</td><td>特殊键名只能用方括号</td></tr><tr><td>用 <code>delete</code> 删数组元素</td><td>留下空洞</td><td>数组删除用 <code>splice</code> 或 <code>filter</code></td></tr></tbody></table></div><h2>通勤自测</h2><p>先自己想，再点开看答案。答不上来就回到对应小节看一眼，不用有压力。</p><details class="quiz"><summary>下面这段代码输出什么？</summary><div class="quiz-body"><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span>, age: <span class="tok-n">18</span> };
 <span class="tok-k">const</span> key = <span class="tok-s">'age'</span>;
 console.<span class="tok-f">log</span>(user.key);
-console.<span class="tok-f">log</span>(user[key]);</code></pre><p>第一行输出 <code>undefined</code>，因为 <code>user.key</code> 找的是名为 <code>&quot;key&quot;</code> 的属性；第二行输出 <code>18</code>，方括号会先计算变量 <code>key</code> 的值。</p></div></details><details class="quiz"><summary>下面这段代码输出什么？</summary><div class="quiz-body"><pre><code class="lang-js"><span class="tok-k">const</span> a = { x: <span class="tok-n">1</span>, y: <span class="tok-n">2</span> };
+console.<span class="tok-f">log</span>(user[key]);</code></pre><p>第一行输出 <code>undefined</code>，因为 <code>user.key</code> 找的是名为 <code>key</code> 的属性；第二行输出 <code>18</code>，方括号会先计算变量 <code>key</code> 的值，再按这个值去找。</p></div></details><details class="quiz"><summary>下面这段代码输出什么？</summary><div class="quiz-body"><pre><code class="lang-js"><span class="tok-k">const</span> a = { x: <span class="tok-n">1</span>, y: <span class="tok-n">2</span> };
 <span class="tok-k">const</span> b = { y: <span class="tok-n">3</span>, z: <span class="tok-n">4</span> };
-console.<span class="tok-f">log</span>({ ...a, ...b });</code></pre><p>输出 <code>{ x: 1, y: 3, z: 4 }</code>。同名属性 <code>y</code> 以后面的 <code>b</code> 为准，<code>a</code> 独有的 <code>x</code> 和 <code>b</code> 独有的 <code>z</code> 都保留。</p></div></details><details class="quiz"><summary>下面这段代码输出什么？</summary><div class="quiz-body"><pre><code class="lang-js">console.<span class="tok-f">log</span>(JSON.<span class="tok-f">stringify</span>({ a: <span class="tok-n">1</span>, b: <span class="tok-k">undefined</span>, c: () =&gt; {} }));</code></pre><p>输出 <code>{&quot;a&quot;:1}</code>。对象里的 <code>undefined</code> 和函数在序列化时会被直接丢掉，不会变成 <code>null</code>。</p></div></details><details class="quiz"><summary><code>in</code> 和 <code>Object.hasOwn</code> 有什么区别？</summary><div class="quiz-body"><p><code>in</code> 会沿着原型链查找，继承来的属性也算存在；<code>Object.hasOwn</code> 只检查对象自己的属性。判断业务字段用 <code>Object.hasOwn</code>，结果更符合直觉。</p></div></details><details class="quiz"><summary><code>{ ...obj }</code> 是深拷贝吗？什么情况下会出问题？</summary><div class="quiz-body"><p>不是，是浅拷贝。第一层的原始类型互不影响，但嵌套的对象或数组仍然共享地址，改副本会改到原对象。需要彻底独立时用 <code>structuredClone</code>。</p></div></details><details class="quiz"><summary><code>Object.freeze(obj)</code> 之后，修改 <code>obj.nested.value</code> 会怎样？</summary><div class="quiz-body"><p>仍然能改。<code>Object.freeze</code> 只冻结第一层，嵌套对象没有被冻结。要连嵌套一起锁住，需要递归冻结。</p></div></details><details class="quiz"><summary><code>count</code> 是 <code>0</code> 时，<code>count ?? 10</code> 和 <code>count || 10</code> 分别返回什么？</summary><div class="quiz-body"><p><code>??</code> 返回 <code>0</code>，因为它只在 <code>null</code> 和 <code>undefined</code> 时取默认值；<code>||</code> 返回 <code>10</code>，因为它把 <code>0</code> 当成假值。数量、价格这类可能为 <code>0</code> 的字段要用 <code>??</code>。</p></div></details><details class="quiz"><summary>为什么 <code>JSON.parse(JSON.stringify(obj))</code> 不能算可靠的深拷贝？</summary><div class="quiz-body"><p>它会丢掉 <code>undefined</code>、函数和 Symbol，把 <code>Date</code> 变成字符串，遇到循环引用还会抛错。只有纯 JSON 数据才能这么转。可靠的深拷贝用 <code>structuredClone</code>。</p></div></details><h2>动手练习（到电脑上做）</h2><p><strong>必做</strong></p><ol><li>写 <code>pick(obj, keys)</code> 和 <code>omit(obj, keys)</code>：前者只保留指定字段，后者排除指定字段，都返回新对象，不修改原对象。 验收：<code>pick({ a: 1, b: 2, c: 3 }, ['a', 'c'])</code> 返回 <code>{ a: 1, c: 3 }</code>；<code>omit</code> 对同样的输入返回 <code>{ b: 2 }</code>；调用后原对象仍然是三个字段。</li></ol><ol><li>给定一个用户数组，每个用户有 <code>name</code> 和 <code>city</code>，统计每个城市有多少人，输出类似 <code>{ 上海: 2, 北京: 1 }</code> 的对象。 验收：结果对象的键是城市名，值是人数；空数组时返回 <code>{}</code>，不报错。</li></ol><ol><li>写一个 <code>mergeConfig(defaults, userConfig)</code>，返回合并后的新对象，要求同名属性以 <code>userConfig</code> 为准，且不修改两个入参。 验收：<code>mergeConfig({ theme: 'light', size: 14 }, { theme: 'dark' })</code> 返回 <code>{ theme: 'dark', size: 14 }</code>；两个入参在调用后都没有变化。</li></ol><p><strong>进阶</strong></p><ol><li>写一个递归 <code>deepClone(value)</code>，支持普通对象、数组、<code>null</code> 和原始类型。用 <code>structuredClone</code> 的结果做对比，至少测试三层嵌套。 验收：修改克隆结果里的任意一层，原对象都不受影响；<code>null</code>、数字、字符串能原样返回；数组不会被错当成普通对象处理。</li></ol><ol><li>写 <code>safeGet(obj, path, fallback)</code>，<code>path</code> 是 <code>'customer.address.city'</code> 这样的字符串，任何一层缺失都返回 <code>fallback</code>。 验收：<code>safeGet(order, 'customer.address.city', '未知')</code> 在完整数据上返回城市名，在缺少 <code>customer</code> 或 <code>address</code> 时返回 <code>'未知'</code>，不抛错。</li></ol><div class="callout callout-tip"><span class="callout-label">提示</span><p>对象是后面所有章节的地基：第 9 章讲闭包时会用对象保存状态，第 12 章会把解构和展开讲得更深，第 16 章从接口拿到的 JSON 也要先 <code>parse</code> 成对象再处理。</p><p>现在最该练熟的是三件事：动态键用方括号、嵌套读取用 <code>?.</code> 加 <code>??</code>、复制数据前先想清楚是浅拷贝还是深拷贝。这三件事能挡掉后面大部分的「灵异 bug」。</p></div>
+console.<span class="tok-f">log</span>({ ...a, ...b });</code></pre><p>输出 <code>{ x: 1, y: 3, z: 4 }</code>。同名属性 <code>y</code> 以后面的 <code>b</code> 为准，<code>a</code> 独有的 <code>x</code> 和 <code>b</code> 独有的 <code>z</code> 都保留。</p></div></details><details class="quiz"><summary>下面这段代码输出什么？</summary><div class="quiz-body"><pre><code class="lang-js">console.<span class="tok-f">log</span>(JSON.<span class="tok-f">stringify</span>({ a: <span class="tok-n">1</span>, b: <span class="tok-k">undefined</span>, c: () =&gt; {} }));</code></pre><p>输出 <code>{&quot;a&quot;:1}</code>。对象里的 <code>undefined</code> 和函数在序列化时被直接丢掉，不会变成 <code>null</code>。如果它们在数组里，就会被转成 <code>null</code>。</p></div></details><details class="quiz"><summary><code>in</code> 和 <code>Object.hasOwn</code> 有什么区别？</summary><div class="quiz-body"><p><code>in</code> 会沿着原型链查找，继承来的属性也算存在；<code>Object.hasOwn</code> 只检查对象自己的属性。判断业务字段用 <code>Object.hasOwn</code>，结果更符合直觉。</p></div></details><details class="quiz"><summary><code>{ ...obj }</code> 是深拷贝吗？什么情况下会出问题？</summary><div class="quiz-body"><p>不是，是浅拷贝。第一层的原始类型互不影响，但嵌套的对象或数组仍然共享地址，改副本会改到原对象。需要彻底独立时用 <code>structuredClone</code>。</p></div></details><details class="quiz"><summary>下面这段最后输出什么？</summary><div class="quiz-body"><pre><code class="lang-js"><span class="tok-k">const</span> original = { tags: [<span class="tok-s">'a'</span>] };
+<span class="tok-k">const</span> copy = { ...original };
+copy.tags.<span class="tok-f">push</span>(<span class="tok-s">'b'</span>);
+console.<span class="tok-f">log</span>(original.tags);</code></pre><p>输出 <code>['a', 'b']</code>。<code>copy</code> 是新对象，但 <code>tags</code> 复制的还是同一个数组的地址，所以改 <code>copy.tags</code> 等于改 <code>original.tags</code>。要避免就深拷贝。</p></div></details><details class="quiz"><summary><code>count</code> 是 <code>0</code> 时，<code>count ?? 10</code> 和 <code>count || 10</code> 分别返回什么？</summary><div class="quiz-body"><p><code>??</code> 返回 <code>0</code>，因为它只在 <code>null</code> 和 <code>undefined</code> 时取默认值；<code>||</code> 返回 <code>10</code>，因为它把 <code>0</code> 当成假值。数量、价格这类可能为 <code>0</code> 的字段要用 <code>??</code>。</p></div></details><details class="quiz"><summary><code>order.payment?.method</code> 里 <code>payment</code> 不存在，会发生什么？</summary><div class="quiz-body"><p>返回 <code>undefined</code>，不会报错。<code>?.</code> 检测到左边是 <code>undefined</code> 就停下，不再继续读 <code>.method</code>。如果没有 <code>?.</code>，就会抛 <code>TypeError: Cannot read properties of undefined</code>。</p></div></details><h2>动手练习（回到电脑上做）</h2><p><strong>必做</strong></p><ol><li>写 <code>pick(obj, keys)</code> 和 <code>omit(obj, keys)</code>：前者只保留指定字段，后者排除指定字段，都返回新对象，不修改原对象。 验收：<code>pick({ a: 1, b: 2, c: 3 }, ['a', 'c'])</code> 返回 <code>{ a: 1, c: 3 }</code>；<code>omit</code> 对同样的输入返回 <code>{ b: 2 }</code>；调用后原对象仍是三个字段。</li></ol><ol><li>给定一个用户数组，每个用户有 <code>name</code> 和 <code>city</code>，统计每个城市有多少人。 验收：输出类似 <code>{ 上海: 2, 北京: 1 }</code>；空数组时返回 <code>{}</code>，不报错。</li></ol><ol><li>写 <code>mergeConfig(defaults, userConfig)</code>，返回合并后的新对象，同名属性以 <code>userConfig</code> 为准，且不修改两个入参。 验收：<code>mergeConfig({ theme: 'light', size: 14 }, { theme: 'dark' })</code> 返回 <code>{ theme: 'dark', size: 14 }</code>；两个入参调用后都没变。</li></ol><p><strong>进阶</strong></p><ol><li>写 <code>safeGet(obj, path, fallback)</code>，<code>path</code> 是 <code>'customer.address.city'</code> 这样的字符串，任何一层缺失都返回 <code>fallback</code>。 验收：完整数据上返回城市名；缺少 <code>customer</code> 或 <code>address</code> 时返回 <code>'未知'</code>；全过程不抛错。</li></ol><ol><li>用 <code>structuredClone</code> 复制一个三层嵌套的对象，修改副本最里层的值，打印原对象证明没被影响；再换成 <code>{ ...obj }</code> 做一遍，解释两次结果的差别。 验收：能说清浅拷贝和深拷贝各复制到第几层，并在注释里写清原因。</li></ol><div class="callout callout-tip"><span class="callout-label">提示</span><p>对象是后面所有章节的地基：第 9 章讲闭包时会用对象保存状态，第 12 章会把解构和展开讲得更深，第 16 章从接口拿到的 JSON 也要先 <code>parse</code> 成对象再处理。</p><p>现在必须变成肌肉记忆的只有三条：</p><ol><li>动态键名用方括号，固定键名用点号</li><li>读嵌套数据先想 <code>?.</code>，取默认值用 <code>??</code></li><li>复制数据前先问一句：里面还有对象或数组吗</li></ol><p>其余细节（原型链、<code>this</code>、更复杂的解构）后面都会再见几次，见三次自然就记住了。</p></div>
   </article>
 
   <div class="chapter-end">
@@ -218,7 +169,7 @@ console.<span class="tok-f">log</span>({ ...a, ...b });</code></pre><p>输出 <c
 </nav>
 
 <script src="../assets/course-data.js"></script>
-<script>window.__CHAPTER__ = {"id":"07","title":"对象与 JSON"};</script>
+<script>window.__CHAPTER__ = {"id":"07","title":"对象：一个贴满标签的抽屉"};</script>
 <script src="../assets/app.js"></script>
 </body>
 </html>

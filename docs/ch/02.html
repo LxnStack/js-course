@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>变量与数据类型 · JS 通勤课</title>
-<meta name="description" content="从「给数据起名字」讲起，把 let/const、七种原始类型、null 与 undefined、typeof 的坑、类型转换和 0.1 + 0.2 一次讲透。">
+<meta name="description" content="用「贴标签的盒子」讲清变量，用生活例子讲清类型、null 与 undefined、真假值、类型转换，最后用「两把钥匙」把最容易晕的引用传递讲明白。">
 <meta name="theme-color" content="#fbfaf7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -26,263 +26,182 @@
 
 <main class="container">
   <div class="chapter-head">
-    <div class="meta">第 02 章 · 约 40 分钟</div>
+    <div class="meta">第 02 章 · 约 45 分钟</div>
     <h1>变量与数据类型</h1>
-    <p class="lede">从「给数据起名字」讲起，把 let/const、七种原始类型、null 与 undefined、typeof 的坑、类型转换和 0.1 + 0.2 一次讲透。</p>
+    <p class="lede">用「贴标签的盒子」讲清变量，用生活例子讲清类型、null 与 undefined、真假值、类型转换，最后用「两把钥匙」把最容易晕的引用传递讲明白。</p>
   </div>
 
   <nav id="toc" class="chapter-toc" hidden></nav>
 
   <article id="article">
-<blockquote><p>上一章说了这条路怎么走，从这一章开始真正写代码。</p><p>变量是「给数据起名字」，类型决定了「这个数据能做什么」。你后面写的每一行 JS，都建立在这两件事上。这章学完，你应该能看懂一段普通代码里每个值是什么类型、为什么这里必须用 <code>const</code>、以及 <code>undefined</code> 和 <code>null</code> 到底该用哪个。</p></blockquote><h2>为什么需要它</h2><p>假设你要写一个记账小工具，需要记住三样东西：这笔钱是多少、花在什么上、什么时候花的。</p><p>最直接的想法是每次用到就重新写一遍：</p><pre><code class="lang-js">console.<span class="tok-f">log</span>(<span class="tok-n">35.5</span>);
-console.<span class="tok-f">log</span>(<span class="tok-s">'午饭'</span>);
-console.<span class="tok-f">log</span>(<span class="tok-s">'2026-10-27'</span>);</code></pre><p>问题很快出现：如果这笔钱算错了，你要把每一个 <code>35.5</code> 都改一遍；如果想让用户自己输入金额，你根本不知道该改哪里。</p><p>变量就是解决这个问题的：<strong>给一个值起个名字，之后都通过名字使用它</strong>。</p><pre><code class="lang-js"><span class="tok-k">const</span> amount = <span class="tok-n">35.5</span>;
-<span class="tok-k">const</span> category = <span class="tok-s">'午饭'</span>;
-<span class="tok-k">const</span> date = <span class="tok-s">'2026-10-27'</span>;
+<blockquote><p>这是你写的第一段真正的代码。</p><p>别紧张，这一章只做一件事：让你看懂「一行 JS 代码里那个值到底是什么、为什么这么写」。</p><p>你会遇到一些陌生的英文单词（<code>const</code>、<code>typeof</code>、<code>NaN</code>），我保证每个词第一次出现时都会用中文解释一遍。看不懂的地方可以停一停，先把例子敲一遍再往下读，这是最快的办法。</p></blockquote><h2>先说说这一章要学什么</h2><p>这一章有 10 个小节。你现在不需要记住任何东西，只要跟着例子看，看的时候心里问一句：</p><p><strong>「这个写法，是为了解决什么问题？」</strong></p><p>学完这章，你会具备三种能力：</p><ol><li>拿到一段代码，能说出每一行里的值是什么类型</li><li>知道什么时候用 <code>const</code>、什么时候用 <code>let</code></li><li>遇到「明明是数字，加起来却变成了字符串」这种怪事，知道去哪找原因</li></ol><p>这三种能力，是后面 18 章的地基。地基不用背，但必须看懂。</p><h2>为什么需要「变量」</h2><p>假设你在写一个记账小工具，需要记下这笔钱：</p><pre><code class="lang-js">console.<span class="tok-f">log</span>(<span class="tok-n">35.5</span>);</code></pre><p>这句话的意思是：在屏幕上打印 <code>35.5</code>。</p><p>问题来了。如果这笔钱记错了，你要把代码里每一个 <code>35.5</code> 都改成 <code>36.5</code>。代码只有一行还好，等你写到 200 行，就会漏改、改错。</p><p>更麻烦的是：你根本不知道这个 <code>35.5</code> 是「金额」还是「重量」还是「体温」。<strong>数字本身没有名字，脱离了上下文就看不懂。</strong></p><p>变量的作用就是给数据贴一个名字：</p><pre><code class="lang-js"><span class="tok-k">const</span> amount = <span class="tok-n">35.5</span>;   <span class="tok-c">// 把 35.5 这个数字，贴上「amount（金额）」这个标签</span>
+console.<span class="tok-f">log</span>(amount);   <span class="tok-c">// 输出: 35.5   以后用名字就够了</span></code></pre><p>现在金额要改，只改这一行；别人看代码，看到 <code>amount</code> 就知道这是金额。</p><p>生活里的类比：<strong>变量就像快递柜上的编号。</strong> 你不需要记住包裹长什么样，只要记住「3 号柜」，就能把它取出来。</p><h2>变量怎么声明：let 和 const</h2><p>「声明变量」的意思是：<strong>告诉 JS，从今天起有这么个名字</strong>。</p><p>写法是「关键字 + 名字 + 等号 + 值」：</p><pre><code class="lang-js"><span class="tok-k">let</span> count = <span class="tok-n">1</span>;      <span class="tok-c">// 声明一个叫 count 的变量，值是 1</span>
+<span class="tok-k">const</span> price = <span class="tok-n">9.9</span>;  <span class="tok-c">// 声明一个叫 price 的变量，值是 9.9</span></code></pre><p><code>let</code> 和 <code>const</code> 都能声明变量，区别只有一个：</p><p>**<code>let</code> 声明的变量，以后可以换一个值；<code>const</code> 声明的变量，声明后就不能再换。**</p><pre><code class="lang-js"><span class="tok-k">let</span> count = <span class="tok-n">1</span>;
+count = <span class="tok-n">2</span>;          <span class="tok-c">// 合法：let 允许换值</span>
 
-console.<span class="tok-f">log</span>(amount);    <span class="tok-c">// 输出: 35.5</span>
-console.<span class="tok-f">log</span>(category);  <span class="tok-c">// 输出: 午饭</span></code></pre><p>现在金额要改，只改变量定义那一行就够了。这是一切编程的第一层抽象。</p><p>但「起名字」只是表面。真正关键的是第二件事：<strong>这个值是什么类型</strong>。因为类型决定了它能做什么操作：</p><pre><code class="lang-js"><span class="tok-k">const</span> a = <span class="tok-n">35.5</span>;
-<span class="tok-k">const</span> b = <span class="tok-s">'35.5'</span>;
+<span class="tok-k">const</span> price = <span class="tok-n">9.9</span>;
+<span class="tok-c">// price = 10;      // 报错：const 不允许换值</span></code></pre><p>上面那行注释掉的代码如果真执行，控制台会红着报一句：</p><pre><code class="lang-text">Uncaught TypeError: Assignment to constant variable.</code></pre><p>翻译过来是：「试图给一个常量重新赋值」。<code>constant</code> 就是「常量」的意思，<code>const</code> 是它的缩写。</p><h3>怎么选：默认用 const</h3><p>规则只有一句话，很好记：</p><ul><li>**先写 <code>const</code>**</li><li>发现报错了、确实需要改，再改成 <code>let</code></li></ul><p>为什么不干脆都用 <code>let</code> 方便？因为 <code>const</code> 相当于给自己上了一道保险。</p><p>想象你在写一个税率：</p><pre><code class="lang-js"><span class="tok-k">const</span> taxRate = <span class="tok-n">0.06</span>;   <span class="tok-c">// 6% 的税</span></code></pre><p>一百行之后，你不小心写了：</p><pre><code class="lang-js">taxRate = <span class="tok-n">0.13</span>;   <span class="tok-c">// 手滑</span></code></pre><p>如果是 <code>const</code>，这一行立刻报错，你马上就知道写错了。</p><p>如果是 <code>let</code>，这行会<strong>悄无声息地生效</strong>，程序继续跑，算出来的所有金额都是错的，而且不报任何错。等你发现，可能已经过去一周了。</p><p><strong>能报错的代码，比悄悄算错的代码好一百倍。</strong> 这就是默认 <code>const</code> 的理由。</p><h3>一个必须说清的点：const 不等于「内容不能改」</h3><p>很多人在这里误会，看例子：</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span> };   <span class="tok-c">// 声明一个对象</span>
+user.name = <span class="tok-s">'小红'</span>;              <span class="tok-c">// 改对象里的内容：合法！</span>
+console.<span class="tok-f">log</span>(user);               <span class="tok-c">// 输出: { name: '小红' }</span>
 
-a + <span class="tok-n">1</span>;   <span class="tok-c">// 36.5，数字相加</span>
-b + <span class="tok-n">1</span>;   <span class="tok-c">// '35.51'，字符串拼接</span></code></pre><p>同样的 <code>+</code>，结果完全不同。不搞清楚类型，你会写出「明明是两个数，加起来却变成了字符串」这种 bug，而且很难查。</p><h2>声明变量：let、const 与 var</h2><p>JS 里声明变量有三种关键字。先看它们的行为差异：</p><pre><code class="lang-js"><span class="tok-k">let</span> count = <span class="tok-n">1</span>;        <span class="tok-c">// 可以重新赋值</span>
-count = <span class="tok-n">2</span>;            <span class="tok-c">// 合法</span>
-count = count + <span class="tok-n">1</span>;    <span class="tok-c">// 合法，现在是 3</span>
-
-<span class="tok-k">const</span> price = <span class="tok-n">9.9</span>;    <span class="tok-c">// 声明后不能重新赋值</span>
-<span class="tok-c">// price = 10;        // 报错: Assignment to constant variable.</span>
-
-<span class="tok-k">var</span> old = <span class="tok-s">'old'</span>;      <span class="tok-c">// 老写法，能跑，但不要用</span></code></pre><p><code>const</code> 报的错长这样，你在控制台会看到：</p><pre><code class="lang-text">Uncaught TypeError: Assignment to constant variable.</code></pre><p>意思是「试图给一个常量重新赋值」。注意它报的是 <code>TypeError</code>，不是语法错误——代码能跑，只是运行到这一行被拦住了。</p><h3>var 为什么被淘汰</h3><p><code>var</code> 是 2015 年之前唯一的写法，它有三个今天看来很危险的行为：</p><pre><code class="lang-js"><span class="tok-c">// 1. var 没有块级作用域，会&quot;泄漏&quot;到外面</span>
-<span class="tok-k">if</span> (<span class="tok-k">true</span>) {
-  <span class="tok-k">var</span> leaked = <span class="tok-s">'我出来了'</span>;
-}
-console.<span class="tok-f">log</span>(leaked);   <span class="tok-c">// 输出: 我出来了</span>
-
-<span class="tok-c">// 2. var 会变量提升，声明前使用不报错，但值是 undefined</span>
-console.<span class="tok-f">log</span>(hoisted);  <span class="tok-c">// 输出: undefined</span>
-<span class="tok-k">var</span> hoisted = <span class="tok-n">1</span>;
-
-<span class="tok-c">// 3. var 允许重复声明，悄悄覆盖掉前面的值</span>
-<span class="tok-k">var</span> x = <span class="tok-n">1</span>;
-<span class="tok-k">var</span> x = <span class="tok-n">2</span>;             <span class="tok-c">// 不报错，x 变成 2</span></code></pre><p>第 1 条最容易造成 bug：你在 <code>if</code> 或 <code>for</code> 里定义的变量，跑到外面还能用，名字还可能和别人撞车。<code>let</code> 和 <code>const</code> 都修掉了这个问题。</p><p>新代码里**不要用 <code>var</code>**。看到别人的老代码里有 <code>var</code>，知道它是什么就行，第 9 章会把这些行为讲透。</p><h3>怎么选：默认 const</h3><p>选择规则只有一句话：</p><ul><li>**默认用 <code>const</code>**</li><li>确实需要「换一个值」时才用 <code>let</code></li><li>永远不用 <code>var</code></li></ul><p>为什么默认 <code>const</code>？因为大部分变量声明后就不该再变。用 <code>const</code> 相当于给自己上了一道保险：以后某天你不小心写了 <code>price = 100</code>，程序立刻报错，而不是悄悄算出错误的结果。</p><p>一个真实场景：</p><pre><code class="lang-js"><span class="tok-k">const</span> taxRate = <span class="tok-n">0.06</span>;
-<span class="tok-c">// ... 一百行之后</span>
-<span class="tok-c">// taxRate = 0.13;   // 手滑了？const 会立刻拦住你</span></code></pre><p>如果是 <code>let</code>，这行会静默生效，你的所有金额都错了，而且不会报错。</p><div class="callout callout-warn"><span class="callout-label">注意</span><p><code>const</code> 限制的是「不能让这个名字指向别的值」，不是「值本身不能改」。对象和数组的内容依然可以修改：</p><pre><code class="lang-js"><span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span> };
-user.name = <span class="tok-s">'小红'</span>;     <span class="tok-c">// 合法，对象内容变了</span>
-console.<span class="tok-f">log</span>(user);      <span class="tok-c">// 输出: { name: '小红' }</span>
-
-<span class="tok-c">// user = {};           // 报错，不能整个换掉</span></code></pre><p>想真正冻结对象，用 <code>Object.freeze(user)</code>。这一点第 7 章会详细讲。</p></div><h3>一条语句一个声明</h3><p>别写这种「一行声明三个变量」的代码：</p><pre><code class="lang-js"><span class="tok-k">let</span> a = <span class="tok-n">1</span>, b = <span class="tok-n">2</span>, c = <span class="tok-n">3</span>;   <span class="tok-c">// 能跑，但难读</span></code></pre><p>更推荐：</p><pre><code class="lang-js"><span class="tok-k">let</span> a = <span class="tok-n">1</span>;
-<span class="tok-k">let</span> b = <span class="tok-n">2</span>;
-<span class="tok-k">let</span> c = <span class="tok-n">3</span>;</code></pre><p>理由很实际：以后要删掉 <code>b</code>，用 <code>let</code> 分开写不会牵连其他行；合并写时容易漏掉逗号或分号，报的错还很难看懂。</p><h2>变量命名：合法与好习惯</h2><p>命名有硬规则（不遵守直接报错）和软规则（不遵守能跑，但会被同事骂）。</p><h3>硬规则</h3><div class="table-wrap"><table><thead><tr><th>规则</th><th>合法</th><th>非法</th></tr></thead><tbody><tr><td>只能用字母、数字、<code>_</code>、<code>$</code></td><td><code>userName</code>、<code>_temp</code>、<code>$btn</code></td><td><code>user-name</code>（<code>-</code> 被当减号）</td></tr><tr><td>不能以数字开头</td><td><code>a1</code></td><td><code>1a</code></td></tr><tr><td>不能用保留字</td><td><code>value</code>、<code>data</code></td><td><code>const</code>、<code>let</code>、<code>class</code>、<code>return</code></td></tr><tr><td>区分大小写</td><td><code>name</code> 和 <code>Name</code> 是两个变量</td><td>—</td></tr></tbody></table></div><p>中文变量名其实合法（<code>const 价格 = 1</code>），但不要用：切换输入法麻烦，别人看不懂，搜索也不好搜。</p><h3>软规则（实际项目里的惯例）</h3><pre><code class="lang-js"><span class="tok-k">const</span> userName = <span class="tok-s">'小明'</span>;        <span class="tok-c">// 变量、函数：小驼峰 camelCase</span>
-<span class="tok-k">const</span> MAX_RETRY = <span class="tok-n">3</span>;            <span class="tok-c">// 真正的常量：全大写下划线</span>
-<span class="tok-k">const</span> isLoggedIn = <span class="tok-k">true</span>;        <span class="tok-c">// 布尔值：is / has / can 开头</span>
-<span class="tok-k">const</span> userList = [];            <span class="tok-c">// 数组：复数或 List 结尾</span>
-<span class="tok-k">const</span> getUserById = () =&gt; {};   <span class="tok-c">// 函数：动词开头，说清做什么</span></code></pre><p>两个最常见的坏名字：</p><pre><code class="lang-js"><span class="tok-k">const</span> data = [...];    <span class="tok-c">// 什么数据？看不出</span>
-<span class="tok-k">const</span> temp = <span class="tok-n">1</span>;        <span class="tok-c">// 临时什么？三天后你自己也不知道</span>
+<span class="tok-c">// user = { name: '小刚' };      // 这一行才报错：换掉整个对象</span></code></pre><p><code>const</code> 锁的不是「内容」，而是「这个名字不能再指别的东西」。</p><p>类比：<code>const user</code> 就像给一个盒子贴了「user」的标签，标签不能撕下来贴到别的盒子上，但盒子里面装什么，你可以随便换。</p><div class="callout callout-warn"><span class="callout-label">注意</span><p>数组同理，<code>const list = [1, 2]</code> 之后，<code>list.push(3)</code> 完全合法，因为你是往盒子里加东西，不是换盒子。想彻底冻结对象，要用 <code>Object.freeze()</code>，第 7 章会讲。</p></div><h3>那 var 呢</h3><p>你在网上搜教程时，可能会看到第三种写法 <code>var</code>：</p><pre><code class="lang-js"><span class="tok-k">var</span> old = <span class="tok-s">'老写法'</span>;</code></pre><p><code>var</code> 是 2015 年之前唯一能用的写法。它能跑，但有三个危险的地方：</p><ol><li><strong>它管不住自己的范围</strong>：在 <code>if</code> 里面声明的变量，跑到外面还能用，容易和别处的名字撞车</li><li><strong>它允许提前使用</strong>：声明之前就用，不报错，但值是 <code>undefined</code>，bug 极难查</li><li><strong>它允许重复声明</strong>：同名变量再声明一次不报错，悄悄把前面的值覆盖掉</li></ol><p>你现在的任务是：**看到别人的老代码里有 <code>var</code>，知道「哦，这是个变量」就够了。自己写代码，永远用 <code>const</code> 或 <code>let</code>。**</p><h2>给变量起名字</h2><p>名字不是随便起的，有两套规则。</p><h3>硬规则（不遵守直接报错）</h3><div class="table-wrap"><table><thead><tr><th>规则</th><th>合法</th><th>非法</th></tr></thead><tbody><tr><td>只能用字母、数字、<code>_</code>、<code>$</code></td><td><code>userName</code>、<code>_temp</code>、<code>$btn</code></td><td><code>user-name</code>（<code>-</code> 会被当成减号）</td></tr><tr><td>不能以数字开头</td><td><code>a1</code></td><td><code>1a</code></td></tr><tr><td>不能用 JS 自己的关键字</td><td><code>value</code>、<code>data</code></td><td><code>const</code>、<code>let</code>、<code>class</code>、<code>return</code></td></tr><tr><td>区分大小写</td><td><code>name</code> 和 <code>Name</code> 是两个不同的变量</td><td>—</td></tr></tbody></table></div><h3>软规则（不遵守能跑，但别人看不懂）</h3><pre><code class="lang-js"><span class="tok-k">const</span> userName = <span class="tok-s">'小明'</span>;        <span class="tok-c">// 普通变量：小驼峰，第二个词首字母大写</span>
+<span class="tok-k">const</span> MAX_RETRY = <span class="tok-n">3</span>;            <span class="tok-c">// 真正不变的数字：全部大写</span>
+<span class="tok-k">const</span> isLoading = <span class="tok-k">false</span>;        <span class="tok-c">// 是/否的值：用 is、has、can 开头</span>
+<span class="tok-k">const</span> todoList = [];            <span class="tok-c">// 一组东西：用 List 结尾或加复数</span></code></pre><p>对比一下两个坏名字：</p><pre><code class="lang-js"><span class="tok-k">const</span> data = [...];    <span class="tok-c">// 什么数据？看不出来</span>
+<span class="tok-k">const</span> temp = <span class="tok-n">1</span>;        <span class="tok-c">// 临时的什么？一周后你自己也不知道</span>
 
 <span class="tok-c">// 改好</span>
 <span class="tok-k">const</span> todoList = [...];
-<span class="tok-k">const</span> retryCount = <span class="tok-n">1</span>;</code></pre><p>命名的标准是：<strong>别人只看名字就知道里面装的是什么</strong>。这比省几个字符重要得多。</p><h2>数据类型总览：原始类型与对象</h2><p>JS 的值分成两大类：<strong>原始类型（primitive）</strong> 和 <strong>对象（object/reference）</strong>。</p><p>原始类型一共 7 种，它们的特点是「不可变、按值传递」：</p><pre><code class="lang-js"><span class="tok-s">'文本'</span>              <span class="tok-c">// string   字符串</span>
-<span class="tok-n">42</span>                  <span class="tok-c">// number   数字（整数和小数都是它）</span>
-<span class="tok-k">true</span>                <span class="tok-c">// boolean  布尔值</span>
-<span class="tok-k">undefined</span>           <span class="tok-c">// undefined 未定义</span>
-<span class="tok-k">null</span>                <span class="tok-c">// null     空值</span>
-123n                <span class="tok-c">// bigint   超大整数（日常很少用）</span>
-<span class="tok-f">Symbol</span>(<span class="tok-s">'id'</span>)        <span class="tok-c">// symbol   唯一标识符（日常很少用）</span></code></pre><p>除这 7 种以外的<strong>一切都是对象</strong>：数组、函数、日期、正则、<code>Map</code>、<code>Set</code>……包括 <code>document</code>、<code>window</code> 这些浏览器对象。</p><p>用一张表记住它们：</p><div class="table-wrap"><table><thead><tr><th>类型</th><th>典型值</th><th>什么时候用</th></tr></thead><tbody><tr><td>string</td><td><code>'hello'</code>、<code>''</code></td><td>文本、名称、输入框内容</td></tr><tr><td>number</td><td><code>0</code>、<code>3.14</code>、<code>-1</code></td><td>金额、数量、坐标、时间戳</td></tr><tr><td>boolean</td><td><code>true</code>、<code>false</code></td><td>开关、是否登录、是否完成</td></tr><tr><td>undefined</td><td><code>undefined</code></td><td>系统表示「还没有值」</td></tr><tr><td>null</td><td><code>null</code></td><td>你主动表示「这里就是空的」</td></tr><tr><td>bigint</td><td><code>9007199254740993n</code></td><td>超过安全整数范围（极少）</td></tr><tr><td>symbol</td><td><code>Symbol('id')</code></td><td>对象唯一键（极少，看源码才遇到）</td></tr><tr><td>object</td><td><code>{}</code>、<code>[]</code>、函数</td><td>装一组数据、一组元素、一段逻辑</td></tr></tbody></table></div><p>前 5 种占你日常代码的 99%。<code>bigint</code> 和 <code>symbol</code> 知道有这回事就行。</p><h2>数字：整数、小数与 0.1 + 0.2</h2><p>JS 只有一种数字类型 <code>number</code>，整数和小数不区分：</p><pre><code class="lang-js"><span class="tok-k">const</span> a = <span class="tok-n">42</span>;
-<span class="tok-k">const</span> b = <span class="tok-n">3.14</span>;
-<span class="tok-k">const</span> c = -<span class="tok-n">0.5</span>;
-<span class="tok-k">const</span> d = 1e6;      <span class="tok-c">// 科学计数法，等于 1000000</span>
-<span class="tok-k">const</span> e = 0x1f;     <span class="tok-c">// 十六进制，等于 31</span></code></pre><p>内部它们都是 64 位浮点数（IEEE 754 双精度）。这个设计带来一个必须知道的问题。</p><h3>0.1 + 0.2 为什么不等于 0.3</h3><pre><code class="lang-js"><span class="tok-n">0.1</span> + <span class="tok-n">0.2</span>;              <span class="tok-c">// 输出: 0.30000000000000004</span>
-<span class="tok-n">0.1</span> + <span class="tok-n">0.2</span> === <span class="tok-n">0.3</span>;      <span class="tok-c">// 输出: false</span></code></pre><p>原因不是 JS 算错了，而是<strong>二进制无法精确表示 0.1 和 0.2</strong>。就像十进制写不出 1/3 的精确值（0.3333…），二进制也写不出 0.1 的精确值，只能存一个非常接近的数。两个近似值相加，误差就露出来了。</p><p>这不是 JS 独有的问题，Python、Java 里同样存在，只是它们默认打印时会隐藏尾部误差。</p><p>实际影响最大的是<strong>金额计算</strong>：</p><pre><code class="lang-js"><span class="tok-c">// 错误做法：直接比较</span>
-<span class="tok-k">if</span> (<span class="tok-n">0.1</span> + <span class="tok-n">0.2</span> === <span class="tok-n">0.3</span>) { <span class="tok-c">/* 永远不会执行 */</span> }
+<span class="tok-k">const</span> retryCount = <span class="tok-n">1</span>;</code></pre><p>判断标准很简单：<strong>别人（包括三个月后的你）只看名字，能不能知道里面装的是什么。</strong></p><p>顺带一句：中文变量名 <code>const 价格 = 1</code> 其实合法，但不要用。切换输入法麻烦，搜索也不好搜。</p><h2>数据类型：先分清「两大类」</h2><p>变量里的值，都有类型。JS 的类型分成两大类，这是本章最重要的一个划分：</p><ul><li><strong>原始类型</strong>：7 种，简单、不可拆</li><li><strong>对象</strong>：除这 7 种以外的<strong>一切</strong>，包括数组、函数、日期</li></ul><p>先看这 7 种原始类型：</p><pre><code class="lang-js"><span class="tok-s">'文本'</span>          <span class="tok-c">// string  字符串：一段文字</span>
+<span class="tok-n">42</span>              <span class="tok-c">// number  数字：整数和小数都算</span>
+<span class="tok-k">true</span>            <span class="tok-c">// boolean 布尔值：只有 true / false 两个</span>
+<span class="tok-k">undefined</span>       <span class="tok-c">// undefined 未定义</span>
+<span class="tok-k">null</span>            <span class="tok-c">// null 空值</span>
+123n            <span class="tok-c">// bigint  超大整数</span>
+<span class="tok-f">Symbol</span>(<span class="tok-s">'id'</span>)    <span class="tok-c">// symbol  唯一标识</span></code></pre><p>前 5 种占你日常代码的 99%，后面两种先知道有这回事就行。</p><p>用表格对一遍，重点看「什么时候用」那一列：</p><div class="table-wrap"><table><thead><tr><th>类型</th><th>长什么样</th><th>什么时候用</th></tr></thead><tbody><tr><td>string</td><td><code>'hello'</code>、<code>''</code></td><td>名字、地址、输入框里的内容</td></tr><tr><td>number</td><td><code>0</code>、<code>3.14</code>、<code>-1</code></td><td>金额、数量、年龄</td></tr><tr><td>boolean</td><td><code>true</code>、<code>false</code></td><td>开 / 关、是 / 否、有没有登录</td></tr><tr><td>undefined</td><td><code>undefined</code></td><td>系统说「这个还没值」</td></tr><tr><td>null</td><td><code>null</code></td><td>你主动说「这里就是空的」</td></tr><tr><td>bigint</td><td><code>9007199254740993n</code></td><td>特别大的整数（极少用）</td></tr><tr><td>symbol</td><td><code>Symbol('id')</code></td><td>对象的唯一键（极少用）</td></tr></tbody></table></div><h3>为什么非得分类型</h3><p>因为<strong>类型决定了这个值能做什么</strong>。看这段：</p><pre><code class="lang-js"><span class="tok-k">const</span> a = <span class="tok-n">35.5</span>;
+<span class="tok-k">const</span> b = <span class="tok-s">'35.5'</span>;
 
-<span class="tok-c">// 做法一：转成整数「分」来算</span>
-<span class="tok-k">const</span> totalCents = <span class="tok-n">1999</span> + <span class="tok-n">2999</span>;      <span class="tok-c">// 4998 分</span>
-console.<span class="tok-f">log</span>((totalCents / <span class="tok-n">100</span>).<span class="tok-f">toFixed</span>(<span class="tok-n">2</span>));   <span class="tok-c">// 输出: '49.98'</span>
+console.<span class="tok-f">log</span>(a + <span class="tok-n">1</span>);   <span class="tok-c">// 输出: 36.5   数字相加</span>
+console.<span class="tok-f">log</span>(b + <span class="tok-n">1</span>);   <span class="tok-c">// 输出: '35.51' 字符串拼接</span></code></pre><p>同一个 <code>+</code> 号，左边是数字就做加法，左边是文字就把两段文字接起来。</p><p>看起来差别很小，但这是新手最常踩的坑：从输入框拿到的东西<strong>永远是字符串</strong>，直接相加就会拼成一串数字。后面「类型转换」一节会专门解决它。</p><h2>数字：JS 只有一种数字</h2><p>在很多语言里，整数和小数是两种不同的类型。**JS 不分，<code>number</code> 一种包打天下**：</p><pre><code class="lang-js"><span class="tok-k">const</span> a = <span class="tok-n">42</span>;      <span class="tok-c">// 整数</span>
+<span class="tok-k">const</span> b = <span class="tok-n">3.14</span>;    <span class="tok-c">// 小数</span>
+<span class="tok-k">const</span> c = -<span class="tok-n">0.5</span>;    <span class="tok-c">// 负数</span>
+<span class="tok-k">const</span> d = 1e6;     <span class="tok-c">// 科学计数法，等于 1000000</span></code></pre><p>日常够用了。但有一个坑，几乎所有 JS 学习者都会被绊一次。</p><h3>0.1 + 0.2 为什么不等于 0.3</h3><p>你在控制台敲这一行：</p><pre><code class="lang-js"><span class="tok-n">0.1</span> + <span class="tok-n">0.2</span>;              <span class="tok-c">// 输出: 0.30000000000000004</span>
+<span class="tok-n">0.1</span> + <span class="tok-n">0.2</span> === <span class="tok-n">0.3</span>;      <span class="tok-c">// 输出: false</span></code></pre><p>不是 JS 算错了，而是<strong>电脑存不下精确的 0.1</strong>。</p><p>打个比方：十进制的你写不出 <code>1/3</code> 的精确值（0.3333……永远写不完），只能用 0.3333 近似。电脑用二进制思考，碰到 0.1 时也一样，只能存一个「很接近 0.1」的数。两个近似值一相加，误差就露出来了。</p><p>这个问题 Python、Java 都有，不是 JS 的专利，只是 JS 会老实地把误差打印给你看。</p><p><strong>实际影响最大的是算钱</strong>：</p><pre><code class="lang-js"><span class="tok-c">// 错误：这样写永远不会成立</span>
+<span class="tok-k">if</span> (<span class="tok-n">0.1</span> + <span class="tok-n">0.2</span> === <span class="tok-n">0.3</span>) { <span class="tok-c">/* 不会执行 */</span> }
 
-<span class="tok-c">// 做法二：比较时允许极小误差</span>
-Math.<span class="tok-f">abs</span>(<span class="tok-n">0.1</span> + <span class="tok-n">0.2</span> - <span class="tok-n">0.3</span>) &lt; 1e-<span class="tok-n">10</span>;   <span class="tok-c">// 输出: true</span></code></pre><p><code>toFixed(2)</code> 返回的是<strong>字符串</strong>，因为它是用来展示的，不是用来继续计算的。想变回数字要 <code>Number((0.1 + 0.2).toFixed(2))</code>。</p><h3>NaN、Infinity 与 -0</h3><p>三个特殊的数字值：</p><pre><code class="lang-js"><span class="tok-f">Number</span>(<span class="tok-s">'abc'</span>);       <span class="tok-c">// 输出: NaN</span>
-<span class="tok-n">0</span> / <span class="tok-n">0</span>;               <span class="tok-c">// 输出: NaN</span>
-<span class="tok-n">1</span> / <span class="tok-n">0</span>;               <span class="tok-c">// 输出: Infinity</span>
--<span class="tok-n">1</span> / <span class="tok-n">0</span>;              <span class="tok-c">// 输出: -Infinity</span></code></pre><p><code>NaN</code> 全称 Not a Number，但它自己的类型是 <code>number</code>：</p><pre><code class="lang-js"><span class="tok-k">typeof</span> NaN;          <span class="tok-c">// 输出: 'number'</span>
-NaN === NaN;         <span class="tok-c">// 输出: false  ← 它不等于自己</span></code></pre><p>因为 <code>NaN === NaN</code> 是 false，判断它必须用专门的函数：</p><pre><code class="lang-js">Number.<span class="tok-f">isNaN</span>(NaN);         <span class="tok-c">// 输出: true</span>
-Number.<span class="tok-f">isNaN</span>(<span class="tok-s">'abc'</span>);       <span class="tok-c">// 输出: false  ← 它只认真正的 NaN</span>
-
-<span class="tok-c">// 老写法 isNaN('abc') 会先转数字，返回 true，容易误判</span>
-<span class="tok-f">isNaN</span>(<span class="tok-s">'abc'</span>);              <span class="tok-c">// 输出: true</span></code></pre><h3>判断数字的几个实用函数</h3><pre><code class="lang-js">Number.<span class="tok-f">isInteger</span>(<span class="tok-n">42</span>);        <span class="tok-c">// 输出: true</span>
+<span class="tok-c">// 正确做法：把「元」换成「分」，用整数算</span>
+<span class="tok-k">const</span> totalCents = <span class="tok-n">1999</span> + <span class="tok-n">2999</span>;                 <span class="tok-c">// 49.98 元 = 4998 分</span>
+console.<span class="tok-f">log</span>((totalCents / <span class="tok-n">100</span>).<span class="tok-f">toFixed</span>(<span class="tok-n">2</span>));     <span class="tok-c">// 输出: '49.98'</span></code></pre><p><code>toFixed(2)</code> 的意思是「保留两位小数」，它返回的是<strong>字符串</strong>（因为它用来展示，不是用来继续算的）。</p><p>记住这条：<strong>涉及金额，先转成整数分，算完再格式化。</strong></p><h3>两个特殊数字：NaN 和 Infinity</h3><pre><code class="lang-js"><span class="tok-f">Number</span>(<span class="tok-s">'abc'</span>);   <span class="tok-c">// 输出: NaN</span>
+<span class="tok-n">0</span> / <span class="tok-n">0</span>;           <span class="tok-c">// 输出: NaN</span>
+<span class="tok-n">1</span> / <span class="tok-n">0</span>;           <span class="tok-c">// 输出: Infinity   无穷大</span>
+-<span class="tok-n">1</span> / <span class="tok-n">0</span>;          <span class="tok-c">// 输出: -Infinity</span></code></pre><p><code>NaN</code> 是「Not a Number」的缩写，意思是「这不是一个合法数字」。它通常出现在「你试图把一段文字当数字用」的时候。</p><p>它有一个反直觉的特点：</p><pre><code class="lang-js"><span class="tok-k">typeof</span> NaN;      <span class="tok-c">// 输出: 'number'   ← 它自己的类型居然是数字</span>
+NaN === NaN;     <span class="tok-c">// 输出: false      ← 它连自己都不等于</span></code></pre><p>所以判断 NaN 不能用等号，要用专门的函数：</p><pre><code class="lang-js">Number.<span class="tok-f">isNaN</span>(NaN);       <span class="tok-c">// 输出: true</span>
+Number.<span class="tok-f">isNaN</span>(<span class="tok-s">'abc'</span>);     <span class="tok-c">// 输出: false   它只认真正的 NaN</span></code></pre><h3>判断数字的小工具</h3><pre><code class="lang-js">Number.<span class="tok-f">isInteger</span>(<span class="tok-n">42</span>);        <span class="tok-c">// 输出: true    是不是整数</span>
 Number.<span class="tok-f">isInteger</span>(<span class="tok-n">42.5</span>);      <span class="tok-c">// 输出: false</span>
-Number.<span class="tok-f">isFinite</span>(<span class="tok-n">42</span>);         <span class="tok-c">// 输出: true</span>
-Number.<span class="tok-f">isFinite</span>(Infinity);   <span class="tok-c">// 输出: false</span>
-Number.<span class="tok-f">isFinite</span>(NaN);        <span class="tok-c">// 输出: false</span>
-Number.MAX_SAFE_INTEGER;     <span class="tok-c">// 输出: 9007199254740991</span></code></pre><p>最后一行值得记一下：超过这个范围的整数，精度会丢失。</p><pre><code class="lang-js"><span class="tok-n">9007199254740991</span> + <span class="tok-n">1</span> === <span class="tok-n">9007199254740991</span>;   <span class="tok-c">// 输出: true，加 1 没变化</span></code></pre><p>日常业务基本碰不到，但如果处理订单号、雪花 ID 这类大整数，就会踩坑——这也是后面讲接口时常见 bug 的来源。</p><h2>字符串：不可变的值</h2><p>三种写法：</p><pre><code class="lang-js"><span class="tok-k">const</span> s1 = <span class="tok-s">'单引号'</span>;
+Number.<span class="tok-f">isFinite</span>(<span class="tok-n">42</span>);         <span class="tok-c">// 输出: true    是不是正常数字</span>
+Number.<span class="tok-f">isFinite</span>(Infinity);   <span class="tok-c">// 输出: false</span></code></pre><p>现阶段知道 <code>Number.isInteger</code> 就够了，其余用到再查。</p><h2>字符串：一段文字</h2><p>写一段文字，有三种引号可选：</p><pre><code class="lang-js"><span class="tok-k">const</span> s1 = <span class="tok-s">'单引号'</span>;
 <span class="tok-k">const</span> s2 = <span class="tok-s">&quot;双引号&quot;</span>;
-<span class="tok-k">const</span> s3 = <span class="tok-s">`反引号，可以插值：${s1}`</span>;   <span class="tok-c">// 输出: 反引号，可以插值：单引号</span></code></pre><p>前两种几乎没有区别，团队里统一一种即可。第三种叫<strong>模板字符串（template literal）</strong>，第 12 章细讲，现在知道它能塞变量就行。</p><h3>字符串不可变</h3><p>这句话很重要，但初学者经常理解错。它不是说「字符串变量不能改」，而是<strong>字符串的方法永远返回新字符串，不会改动原来的值</strong>：</p><pre><code class="lang-js"><span class="tok-k">const</span> s = <span class="tok-s">'hello'</span>;
+<span class="tok-k">const</span> s3 = <span class="tok-s">`反引号里可以插变量：${s1}`</span>;   <span class="tok-c">// 输出: 反引号里可以插变量：单引号</span></code></pre><p>前两种几乎没有区别，团队里统一用一种就行。</p><p>第三种叫<strong>模板字符串</strong>，特点是能用 <code>${}</code> 把变量塞进去。后面写页面时会大量用到，第 12 章细讲，现在先记住它的长相。</p><h3>最容易错的一点：字符串改不了自己</h3><p>这句话初看很奇怪，看例子就懂了：</p><pre><code class="lang-js"><span class="tok-k">const</span> s = <span class="tok-s">'hello'</span>;
 
-s.<span class="tok-f">toUpperCase</span>();    <span class="tok-c">// 返回 'HELLO'</span>
-console.<span class="tok-f">log</span>(s);     <span class="tok-c">// 输出: hello，原值没变</span>
+s.<span class="tok-f">toUpperCase</span>();     <span class="tok-c">// 返回 'HELLO'</span>
+console.<span class="tok-f">log</span>(s);      <span class="tok-c">// 输出: hello   ← 原来的没变！</span></code></pre><p><code>s.toUpperCase()</code> 的意思是「变大写」，但它**不改动 <code>s</code>，而是造了一个新字符串返回给你**。你不接住这个返回值，它就飘走了，等于白做。</p><pre><code class="lang-js"><span class="tok-c">// 错误：以为改成大写了</span>
+<span class="tok-k">let</span> name = <span class="tok-s">'hello'</span>;
+name.<span class="tok-f">toUpperCase</span>();
+console.<span class="tok-f">log</span>(name);    <span class="tok-c">// 输出: hello</span>
 
-s.<span class="tok-f">slice</span>(<span class="tok-n">0</span>, <span class="tok-n">2</span>);      <span class="tok-c">// 返回 'he'</span>
-console.<span class="tok-f">log</span>(s);     <span class="tok-c">// 输出: hello</span>
-
-<span class="tok-c">// 想保留结果必须接住</span>
-<span class="tok-k">const</span> upper = s.<span class="tok-f">toUpperCase</span>();</code></pre><p>对比数组：数组的 <code>push</code> 会改动原数组。字符串不会。所以写 <code>s.toUpperCase()</code> 而不赋值，等于什么也没做——这是初学者最常犯的错误之一。</p><pre><code class="lang-js"><span class="tok-c">// 错误：以为改掉了</span>
-<span class="tok-k">let</span> name = <span class="tok-s">' 小明 '</span>;
-name.<span class="tok-f">trim</span>();
-console.<span class="tok-f">log</span>(name);    <span class="tok-c">// 输出: ' 小明 '，空格还在</span>
-
-<span class="tok-c">// 正确</span>
-name = name.<span class="tok-f">trim</span>();
-console.<span class="tok-f">log</span>(name);    <span class="tok-c">// 输出: '小明'</span></code></pre><h3>常用属性</h3><pre><code class="lang-js"><span class="tok-k">const</span> str = <span class="tok-s">'JavaScript'</span>;
-str.length;          <span class="tok-c">// 输出: 10</span>
-str[<span class="tok-n">0</span>];              <span class="tok-c">// 输出: 'J'</span>
-str[str.length - <span class="tok-n">1</span>]; <span class="tok-c">// 输出: 't'</span>
-str.<span class="tok-f">at</span>(-<span class="tok-n">1</span>);          <span class="tok-c">// 输出: 't'，负数从末尾数</span></code></pre><p><code>length</code> 是属性，不加括号；方法是函数，要加括号。搞混了会报 <code>str.length is not a function</code>。</p><h2>null 与 undefined：一对容易混的双胞胎</h2><p>这两个值都表示「没有」，但语义完全不同：</p><div class="table-wrap"><table><thead><tr><th>值</th><th>谁给的</th><th>含义</th><th>典型场景</th></tr></thead><tbody><tr><td><code>undefined</code></td><td>系统</td><td>还没有值</td><td>声明未赋值、函数无返回、属性不存在</td></tr><tr><td><code>null</code></td><td>你</td><td>故意设成空</td><td>清空选择、接口返回空、主动重置</td></tr></tbody></table></div><pre><code class="lang-js"><span class="tok-k">let</span> a;                  <span class="tok-c">// undefined，系统自动给的</span>
-console.<span class="tok-f">log</span>(a);         <span class="tok-c">// 输出: undefined</span>
-
-<span class="tok-k">function</span> <span class="tok-f">noReturn</span>() {}
-console.<span class="tok-f">log</span>(<span class="tok-f">noReturn</span>()); <span class="tok-c">// 输出: undefined</span>
+<span class="tok-c">// 正确：接住返回值</span>
+name = name.<span class="tok-f">toUpperCase</span>();
+console.<span class="tok-f">log</span>(name);    <span class="tok-c">// 输出: HELLO</span></code></pre><p>类比：<code>s.toUpperCase()</code> 像是把文件复印一份再改复印件，原件永远不动。想用改过的版本，就得把复印件拿在手里。</p><p>这个特性叫「字符串不可变」。<strong>几乎所有字符串方法都这样</strong>：<code>trim()</code>、<code>slice()</code>、<code>replace()</code> 全都是返回新值。所以每次都要接住：</p><pre><code class="lang-js"><span class="tok-k">let</span> name = <span class="tok-s">'  小明  '</span>;
+name = name.<span class="tok-f">trim</span>();     <span class="tok-c">// trim 去掉两端空格，必须接住</span>
+console.<span class="tok-f">log</span>(name);      <span class="tok-c">// 输出: 小明</span></code></pre><h3>两个常用属性</h3><pre><code class="lang-js"><span class="tok-k">const</span> str = <span class="tok-s">'JavaScript'</span>;
+console.<span class="tok-f">log</span>(str.length);       <span class="tok-c">// 输出: 10   有几个字符</span>
+console.<span class="tok-f">log</span>(str[<span class="tok-n">0</span>]);           <span class="tok-c">// 输出: J    第 0 个字符（下标从 0 数）</span>
+console.<span class="tok-f">log</span>(str.<span class="tok-f">at</span>(-<span class="tok-n">1</span>));       <span class="tok-c">// 输出: t    最后一个字符</span></code></pre><p><code>length</code> 后面<strong>不加括号</strong>（它是属性）；方法后面<strong>要加括号</strong>（它是函数）。写成 <code>str.length()</code> 会报错。</p><h2>null 和 undefined：都表示「没有」</h2><p>这两个值都表示「空」，新手最容易混。区别在于<strong>是谁给的</strong>：</p><div class="table-wrap"><table><thead><tr><th>值</th><th>谁给的</th><th>含义</th><th>例子</th></tr></thead><tbody><tr><td><code>undefined</code></td><td>系统</td><td>还没有值</td><td>声明了没赋值、函数没返回</td></tr><tr><td><code>null</code></td><td>你自己</td><td>我故意设成空</td><td>清空选择、还没登录</td></tr></tbody></table></div><p>看 <code>undefined</code> 是怎么自己冒出来的：</p><pre><code class="lang-js"><span class="tok-k">let</span> a;                    <span class="tok-c">// 声明了，没赋值</span>
+console.<span class="tok-f">log</span>(a);           <span class="tok-c">// 输出: undefined</span>
 
 <span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span> };
-console.<span class="tok-f">log</span>(user.age);   <span class="tok-c">// 输出: undefined，属性不存在</span></code></pre><p>而 <code>null</code> 是你主动写的：</p><pre><code class="lang-js"><span class="tok-k">let</span> selectedId = <span class="tok-k">null</span>;   <span class="tok-c">// 表示&quot;当前没有选中任何一项&quot;</span>
-<span class="tok-k">let</span> currentUser = <span class="tok-k">null</span>;  <span class="tok-c">// 表示&quot;还没登录&quot;</span>
+console.<span class="tok-f">log</span>(user.age);    <span class="tok-c">// 输出: undefined   这个属性不存在</span></code></pre><p>再看 <code>null</code>，全是你主动写的：</p><pre><code class="lang-js"><span class="tok-k">let</span> selectedId = <span class="tok-k">null</span>;    <span class="tok-c">// 当前没有选中任何一项</span>
+<span class="tok-k">let</span> currentUser = <span class="tok-k">null</span>;   <span class="tok-c">// 还没登录</span></code></pre><h3>该用哪个</h3><p>一条实用建议：**需要表示「空」，自己写 <code>null</code>，不要主动写 <code>undefined</code>。**</p><p>因为 <code>undefined</code> 还承担着「系统层面的缺失」这个含义。你把它当普通空值到处用，以后就分不清「是没赋值，还是你故意清空的」。</p><h3>判断它们</h3><pre><code class="lang-js"><span class="tok-k">const</span> v = <span class="tok-k">null</span>;
 
-<span class="tok-c">// 用户取消选择后</span>
-selectedId = <span class="tok-k">null</span>;</code></pre><h3>该用哪个</h3><p>一条实用规则：**不要主动写 <code>undefined</code>，需要表示空就用 <code>null</code>**。</p><pre><code class="lang-js"><span class="tok-c">// 不推荐</span>
-<span class="tok-k">let</span> result = <span class="tok-k">undefined</span>;
-
-<span class="tok-c">// 推荐</span>
-<span class="tok-k">let</span> result = <span class="tok-k">null</span>;</code></pre><p>因为 <code>undefined</code> 还承担着「系统层面的缺失」含义，混着用会让代码难以判断「是没赋值，还是故意清空」。</p><h3>判断时要小心</h3><pre><code class="lang-js"><span class="tok-k">const</span> v = <span class="tok-k">null</span>;
-
-v === <span class="tok-k">null</span>;          <span class="tok-c">// 输出: true</span>
-v === <span class="tok-k">undefined</span>;     <span class="tok-c">// 输出: false</span>
-v == <span class="tok-k">null</span>;           <span class="tok-c">// 输出: true  ← 同时匹配 null 和 undefined</span>
-v == <span class="tok-k">undefined</span>;      <span class="tok-c">// 输出: true</span></code></pre><p><code>== null</code> 是 <code>==</code> 唯一推荐使用的场景：一行同时判断「是 null 或者 undefined」。</p><pre><code class="lang-js"><span class="tok-k">function</span> <span class="tok-f">greet</span>(name) {
-  <span class="tok-k">if</span> (name == <span class="tok-k">null</span>) {          <span class="tok-c">// null 和 undefined 都会被拦住</span>
-    <span class="tok-k">return</span> <span class="tok-s">'你好，陌生人'</span>;
-  }
-  <span class="tok-k">return</span> <span class="tok-s">'你好，'</span> + name;
-}
-
-<span class="tok-f">greet</span>();            <span class="tok-c">// 输出: 你好，陌生人</span>
-<span class="tok-f">greet</span>(<span class="tok-k">null</span>);        <span class="tok-c">// 输出: 你好，陌生人</span>
-<span class="tok-f">greet</span>(<span class="tok-s">'小明'</span>);      <span class="tok-c">// 输出: 你好，小明</span></code></pre><h2>布尔值与「真假值」</h2><p><code>boolean</code> 只有两个值：<code>true</code> 和 <code>false</code>。但 JS 里<strong>任何值都能当条件用</strong>，这时会发生隐式转换。</p><p>被判定为 <code>false</code> 的只有 8 个值，背下来：</p><pre><code class="lang-js"><span class="tok-k">false</span>
-<span class="tok-n">0</span>
--<span class="tok-n">0</span>
-0n              <span class="tok-c">// 0n 是 bigint 的 0</span>
-<span class="tok-s">''</span>              <span class="tok-c">// 空字符串</span>
+console.<span class="tok-f">log</span>(v === <span class="tok-k">null</span>);       <span class="tok-c">// 输出: true</span>
+console.<span class="tok-f">log</span>(v === <span class="tok-k">undefined</span>);  <span class="tok-c">// 输出: false</span>
+console.<span class="tok-f">log</span>(v == <span class="tok-k">null</span>);        <span class="tok-c">// 输出: true   同时匹配 null 和 undefined</span></code></pre><p>最后一行是 <code>==</code> 唯一推荐使用的场合，下一节解释为什么。</p><h2>真假值：任何值都能当条件用</h2><p><code>boolean</code> 只有 <code>true</code> 和 <code>false</code>。但 JS 里，**任何值都能放进 <code>if</code> 的条件里**，JS 会自动判断它算「真」还是「假」。</p><p>被判定为「假」的只有 8 个，建议背下来：</p><pre><code class="lang-js"><span class="tok-k">false</span>       <span class="tok-c">// 假</span>
+<span class="tok-n">0</span>           <span class="tok-c">// 数字零</span>
+-<span class="tok-n">0</span>          <span class="tok-c">// 负零</span>
+0n          <span class="tok-c">// bigint 的零</span>
+<span class="tok-s">''</span>          <span class="tok-c">// 空字符串</span>
 <span class="tok-k">null</span>
 <span class="tok-k">undefined</span>
-NaN</code></pre><p>**除此之外全部是 <code>true</code>**，包括这些反直觉的：</p><pre><code class="lang-js"><span class="tok-f">Boolean</span>(<span class="tok-s">'0'</span>);     <span class="tok-c">// 输出: true  非空字符串</span>
-<span class="tok-f">Boolean</span>(<span class="tok-s">' '</span>);     <span class="tok-c">// 输出: true  一个空格也算非空</span>
-<span class="tok-f">Boolean</span>([]);      <span class="tok-c">// 输出: true  空数组也是对象</span>
-<span class="tok-f">Boolean</span>({});      <span class="tok-c">// 输出: true  空对象也是对象</span>
-<span class="tok-f">Boolean</span>(-<span class="tok-n">1</span>);      <span class="tok-c">// 输出: true  负数也是真</span></code></pre><p>这是真实 bug 的高发区：</p><pre><code class="lang-js"><span class="tok-k">const</span> input = <span class="tok-s">'0'</span>;       <span class="tok-c">// 用户输入了数字 0</span>
+NaN</code></pre><p><strong>除了这 8 个，其他全是真。</strong> 包括这些让你意外的：</p><pre><code class="lang-js"><span class="tok-f">Boolean</span>(<span class="tok-s">'0'</span>);    <span class="tok-c">// 输出: true   非空字符串，不管内容是啥</span>
+<span class="tok-f">Boolean</span>(<span class="tok-s">' '</span>);    <span class="tok-c">// 输出: true   一个空格也算有内容</span>
+<span class="tok-f">Boolean</span>([]);     <span class="tok-c">// 输出: true   空数组也是对象</span>
+<span class="tok-f">Boolean</span>({});     <span class="tok-c">// 输出: true   空对象也是对象</span>
+<span class="tok-f">Boolean</span>(-<span class="tok-n">1</span>);     <span class="tok-c">// 输出: true   负数也是真</span></code></pre><p><code>Boolean()</code> 是个函数，作用就是「帮我判断这个值算真还是假」。</p><h3>这里是真实 bug 的高发区</h3><pre><code class="lang-js"><span class="tok-k">const</span> input = <span class="tok-s">'0'</span>;       <span class="tok-c">// 用户在输入框里填了 0</span>
 
 <span class="tok-k">if</span> (input) {
-  console.<span class="tok-f">log</span>(<span class="tok-s">'有输入'</span>);  <span class="tok-c">// 会执行，因为 '0' 是真值</span>
-}
-
-<span class="tok-c">// 想判断&quot;有没有填写&quot;，应该先转数字再判断</span>
+  console.<span class="tok-f">log</span>(<span class="tok-s">'有输入'</span>);  <span class="tok-c">// 会执行！因为 '0' 是非空字符串</span>
+}</code></pre><p>用户明明填的是 0，程序却认为「有输入」，这在金额、数量场景里会出大事。</p><p>正确做法是先转成数字再判断：</p><pre><code class="lang-js"><span class="tok-k">const</span> input = <span class="tok-s">'0'</span>;
 <span class="tok-k">const</span> num = <span class="tok-f">Number</span>(input);
+
 <span class="tok-k">if</span> (num) {
-  console.<span class="tok-f">log</span>(<span class="tok-s">'是有效数字'</span>);
-}</code></pre><div class="callout callout-warn"><span class="callout-label">注意</span><p>不要用「真假值」判断数组或对象是否为空。<code>[]</code> 和 <code>{}</code> 都是 <code>true</code>。</p><p>判断空数组用 <code>arr.length === 0</code>，判断空对象用 <code>Object.keys(obj).length === 0</code>。</p></div><h2>typeof：能做什么，不能做什么</h2><p><code>typeof</code> 返回一个字符串，表示值的类型：</p><pre><code class="lang-js"><span class="tok-k">typeof</span> <span class="tok-s">'abc'</span>;         <span class="tok-c">// 输出: 'string'</span>
-<span class="tok-k">typeof</span> <span class="tok-n">42</span>;            <span class="tok-c">// 输出: 'number'</span>
-<span class="tok-k">typeof</span> <span class="tok-k">true</span>;          <span class="tok-c">// 输出: 'boolean'</span>
-<span class="tok-k">typeof</span> <span class="tok-k">undefined</span>;     <span class="tok-c">// 输出: 'undefined'</span>
-<span class="tok-k">typeof</span> 123n;          <span class="tok-c">// 输出: 'bigint'</span>
-<span class="tok-k">typeof</span> <span class="tok-f">Symbol</span>();      <span class="tok-c">// 输出: 'symbol'</span>
-<span class="tok-k">typeof</span> {};            <span class="tok-c">// 输出: 'object'</span>
-<span class="tok-k">typeof</span> <span class="tok-k">function</span> () {};<span class="tok-c">// 输出: 'function'</span></code></pre><p>它有两个必须记住的坑：</p><pre><code class="lang-js"><span class="tok-k">typeof</span> <span class="tok-k">null</span>;          <span class="tok-c">// 输出: 'object'   ← 坑 1</span>
-<span class="tok-k">typeof</span> [];            <span class="tok-c">// 输出: 'object'   ← 坑 2</span></code></pre><p>第一个是 JS 诞生时的历史 bug（早期用低位标记类型，<code>null</code> 的标记和对象撞了），因为太多老代码依赖这个行为，永远改不了。</p><p>第二个是因为数组本质上就是对象，<code>typeof</code> 分不出来。</p><h3>正确的类型判断方式</h3><div class="table-wrap"><table><thead><tr><th>想判断</th><th>正确写法</th><th>错误写法</th></tr></thead><tbody><tr><td>是不是 null</td><td><code>value === null</code></td><td><code>typeof value === 'null'</code></td></tr><tr><td>是不是数组</td><td><code>Array.isArray(value)</code></td><td><code>typeof value === 'array'</code></td></tr><tr><td>是不是 NaN</td><td><code>Number.isNaN(value)</code></td><td><code>value === NaN</code></td></tr><tr><td>是不是普通对象</td><td><code>typeof v === 'object' &amp;&amp; v !== null &amp;&amp; !Array.isArray(v)</code></td><td><code>typeof v === 'object'</code></td></tr><tr><td>是不是函数</td><td><code>typeof fn === 'function'</code></td><td>—</td></tr><tr><td>是不是数字</td><td><code>typeof v === 'number' &amp;&amp; !Number.isNaN(v)</code></td><td><code>typeof v === 'number'</code></td></tr></tbody></table></div><p><code>typeof</code> 还有一个特殊行为：对一个<strong>没有声明过</strong>的变量使用它不会报错：</p><pre><code class="lang-js"><span class="tok-k">typeof</span> notDefined;    <span class="tok-c">// 输出: 'undefined'，不报错</span>
-
-<span class="tok-c">// 但直接使用会报错</span>
-console.<span class="tok-f">log</span>(notDefined);   <span class="tok-c">// ReferenceError: notDefined is not defined</span></code></pre><p>所以它常被用来做「这个变量存在吗」的安全检测。</p><h2>类型转换</h2><p>类型转换分两种：<strong>显式</strong>（你自己写的）和<strong>隐式</strong>（JS 自动做的）。原则是：<strong>多用显式，少依赖隐式</strong>。</p><h3>显式转换</h3><pre><code class="lang-js"><span class="tok-f">Number</span>(<span class="tok-s">'42'</span>);        <span class="tok-c">// 输出: 42</span>
-<span class="tok-f">Number</span>(<span class="tok-s">''</span>);          <span class="tok-c">// 输出: 0      ← 空字符串是 0，注意</span>
-<span class="tok-f">Number</span>(<span class="tok-s">'  42  '</span>);    <span class="tok-c">// 输出: 42     前后空格会被忽略</span>
-<span class="tok-f">Number</span>(<span class="tok-s">'42px'</span>);      <span class="tok-c">// 输出: NaN   整个字符串必须都能转</span>
+  console.<span class="tok-f">log</span>(<span class="tok-s">'是有效数字'</span>);   <span class="tok-c">// 0 是假值，不会执行</span>
+}</code></pre><div class="callout callout-warn"><span class="callout-label">注意</span><p>不要用真假值判断数组或对象「空不空」，因为 <code>[]</code> 和 <code>{}</code> 都是真。</p><p>判断空数组用 <code>arr.length === 0</code>，判断空对象用 <code>Object.keys(obj).length === 0</code>。</p></div><h2>typeof：问一句「你是什么类型」</h2><p><code>typeof</code> 的作用是查询类型，返回一个英文单词：</p><pre><code class="lang-js"><span class="tok-k">typeof</span> <span class="tok-s">'abc'</span>;          <span class="tok-c">// 输出: 'string'</span>
+<span class="tok-k">typeof</span> <span class="tok-n">42</span>;             <span class="tok-c">// 输出: 'number'</span>
+<span class="tok-k">typeof</span> <span class="tok-k">true</span>;           <span class="tok-c">// 输出: 'boolean'</span>
+<span class="tok-k">typeof</span> <span class="tok-k">undefined</span>;      <span class="tok-c">// 输出: 'undefined'</span>
+<span class="tok-k">typeof</span> {};             <span class="tok-c">// 输出: 'object'</span>
+<span class="tok-k">typeof</span> <span class="tok-k">function</span> () {}; <span class="tok-c">// 输出: 'function'</span></code></pre><p>它有两个著名的坑，必须记住：</p><pre><code class="lang-js"><span class="tok-k">typeof</span> <span class="tok-k">null</span>;    <span class="tok-c">// 输出: 'object'   ← 坑 1</span>
+<span class="tok-k">typeof</span> [];      <span class="tok-c">// 输出: 'object'   ← 坑 2</span></code></pre><p>第一个是 JS 诞生时就留下的 bug，因为太多老代码依赖这个结果，改不了了，只能一直错下去。</p><p>第二个是因为<strong>数组本质上是对象的一种</strong>，<code>typeof</code> 分不出它俩。</p><h3>所以判断类型要这样写</h3><div class="table-wrap"><table><thead><tr><th>你想判断</th><th>正确写法</th><th>不要用</th></tr></thead><tbody><tr><td>是不是 null</td><td><code>value === null</code></td><td><code>typeof value === 'object'</code></td></tr><tr><td>是不是数组</td><td><code>Array.isArray(value)</code></td><td><code>typeof value === 'object'</code></td></tr><tr><td>是不是普通对象</td><td><code>typeof value === 'object' &amp;&amp; value !== null &amp;&amp; !Array.isArray(value)</code></td><td><code>typeof value === 'object'</code></td></tr><tr><td>是不是函数</td><td><code>typeof value === 'function'</code></td><td>—</td></tr><tr><td>是不是 NaN</td><td><code>Number.isNaN(value)</code></td><td><code>value === NaN</code></td></tr></tbody></table></div><p>这张表值得截图存着。写判断逻辑时对照看一眼，能省下很多排查 bug 的时间。</p><h2>类型转换：把「文字」变成「数字」</h2><p>前面说过，输入框拿到的一切都是字符串。要参与计算，必须先转成数字。这叫<strong>类型转换</strong>。</p><h3>主动转：三个函数</h3><pre><code class="lang-js"><span class="tok-f">Number</span>(<span class="tok-s">'42'</span>);        <span class="tok-c">// 输出: 42     文字变数字</span>
+<span class="tok-f">Number</span>(<span class="tok-s">'42px'</span>);      <span class="tok-c">// 输出: NaN    必须整个都是数字才行</span>
 <span class="tok-f">Number</span>(<span class="tok-k">true</span>);        <span class="tok-c">// 输出: 1</span>
-<span class="tok-f">Number</span>(<span class="tok-k">false</span>);       <span class="tok-c">// 输出: 0</span>
-<span class="tok-f">Number</span>(<span class="tok-k">null</span>);        <span class="tok-c">// 输出: 0</span>
-<span class="tok-f">Number</span>(<span class="tok-k">undefined</span>);   <span class="tok-c">// 输出: NaN</span></code></pre><p><code>Number()</code> 要求「整个字符串都是合法数字」，所以带单位的字符串会失败。这时用 <code>parseInt</code> / <code>parseFloat</code>：</p><pre><code class="lang-js"><span class="tok-f">parseInt</span>(<span class="tok-s">'42px'</span>);          <span class="tok-c">// 输出: 42     从左往右解析，遇到非数字就停</span>
-<span class="tok-f">parseInt</span>(<span class="tok-s">'3.9'</span>);           <span class="tok-c">// 输出: 3      只取整数部分，不四舍五入</span>
-<span class="tok-f">parseFloat</span>(<span class="tok-s">'3.14元'</span>);      <span class="tok-c">// 输出: 3.14</span>
-<span class="tok-f">parseInt</span>(<span class="tok-s">'abc'</span>);           <span class="tok-c">// 输出: NaN    第一个字符就不合法</span>
-
-<span class="tok-c">// 第二个参数是进制，处理其他进制时要写</span>
-<span class="tok-f">parseInt</span>(<span class="tok-s">'ff'</span>, <span class="tok-n">16</span>);        <span class="tok-c">// 输出: 255</span></code></pre><p>字符串和布尔同理：</p><pre><code class="lang-js"><span class="tok-f">String</span>(<span class="tok-n">42</span>);           <span class="tok-c">// 输出: '42'</span>
-<span class="tok-f">String</span>(<span class="tok-k">null</span>);         <span class="tok-c">// 输出: 'null'</span>
-<span class="tok-f">String</span>(<span class="tok-k">undefined</span>);    <span class="tok-c">// 输出: 'undefined'</span>
-(<span class="tok-n">42</span>).<span class="tok-f">toString</span>();      <span class="tok-c">// 输出: '42'</span>
-
-<span class="tok-f">Boolean</span>(<span class="tok-n">0</span>);           <span class="tok-c">// 输出: false</span>
-<span class="tok-f">Boolean</span>(<span class="tok-s">'0'</span>);         <span class="tok-c">// 输出: true</span></code></pre><h3>隐式转换：<code>+</code> 是唯一的例外</h3><p>所有算术运算符（<code>-</code> <code>*</code> <code>/</code> <code>%</code>）都会把两边转成数字，只有 <code>+</code> 特殊——<strong>只要有一边是字符串，就变成拼接</strong>：</p><pre><code class="lang-js"><span class="tok-s">'2'</span> + <span class="tok-n">1</span>;          <span class="tok-c">// 输出: '21'</span>
-<span class="tok-n">1</span> + <span class="tok-s">'2'</span>;          <span class="tok-c">// 输出: '12'</span>
-<span class="tok-s">'2'</span> - <span class="tok-n">1</span>;          <span class="tok-c">// 输出: 1</span>
-<span class="tok-s">'2'</span> * <span class="tok-s">'3'</span>;        <span class="tok-c">// 输出: 6</span>
-<span class="tok-s">'6'</span> / <span class="tok-s">'2'</span>;        <span class="tok-c">// 输出: 3</span>
-<span class="tok-n">1</span> + <span class="tok-k">true</span>;         <span class="tok-c">// 输出: 2       true → 1</span>
-<span class="tok-n">1</span> + <span class="tok-k">null</span>;         <span class="tok-c">// 输出: 1       null → 0</span>
-<span class="tok-n">1</span> + <span class="tok-k">undefined</span>;    <span class="tok-c">// 输出: NaN     undefined → NaN</span></code></pre><p>这就是为什么表单取到的值必须先转数字：</p><pre><code class="lang-js"><span class="tok-c">// 用户在输入框里输入 10 和 20</span>
+<span class="tok-f">Number</span>(<span class="tok-s">''</span>);          <span class="tok-c">// 输出: 0      空字符串转成 0，注意！</span>
+<span class="tok-f">Number</span>(<span class="tok-s">'  42  '</span>);    <span class="tok-c">// 输出: 42     两端空格会被忽略</span></code></pre><p>带单位的 <code>'42px'</code> 转不了，这时用 <code>parseInt</code>（解析整数）或 <code>parseFloat</code>（解析小数）：</p><pre><code class="lang-js"><span class="tok-f">parseInt</span>(<span class="tok-s">'42px'</span>);        <span class="tok-c">// 输出: 42     从左往右读，遇到非数字就停</span>
+<span class="tok-f">parseInt</span>(<span class="tok-s">'3.9'</span>);         <span class="tok-c">// 输出: 3      只取整数，不四舍五入</span>
+<span class="tok-f">parseFloat</span>(<span class="tok-s">'3.14元'</span>);    <span class="tok-c">// 输出: 3.14</span>
+<span class="tok-f">parseInt</span>(<span class="tok-s">'abc'</span>);         <span class="tok-c">// 输出: NaN    第一个字符就不合法</span></code></pre><p>反方向转换：</p><pre><code class="lang-js"><span class="tok-f">String</span>(<span class="tok-n">42</span>);          <span class="tok-c">// 输出: '42'</span>
+<span class="tok-f">Boolean</span>(<span class="tok-n">0</span>);          <span class="tok-c">// 输出: false</span>
+<span class="tok-f">Boolean</span>(<span class="tok-s">'0'</span>);        <span class="tok-c">// 输出: true</span></code></pre><h3>自动转：<code>+</code> 号是唯一的例外</h3><p>所有算术运算符（<code>-</code> <code>*</code> <code>/</code>）都会把两边转成数字再算，**只有 <code>+</code> 特殊**：</p><p>**只要有一边是字符串，<code>+</code> 就变成拼接。**</p><pre><code class="lang-js"><span class="tok-s">'2'</span> + <span class="tok-n">1</span>;      <span class="tok-c">// 输出: '21'    拼接</span>
+<span class="tok-n">1</span> + <span class="tok-s">'2'</span>;      <span class="tok-c">// 输出: '12'    拼接</span>
+<span class="tok-s">'2'</span> - <span class="tok-n">1</span>;      <span class="tok-c">// 输出: 1       减法自动转数字</span>
+<span class="tok-s">'2'</span> * <span class="tok-s">'3'</span>;    <span class="tok-c">// 输出: 6</span></code></pre><p>这就是表单那个经典 bug 的来源：</p><pre><code class="lang-js"><span class="tok-c">// 用户在两个输入框里分别填了 10 和 20</span>
 <span class="tok-k">const</span> a = <span class="tok-s">'10'</span>;
 <span class="tok-k">const</span> b = <span class="tok-s">'20'</span>;
 
-console.<span class="tok-f">log</span>(a + b);        <span class="tok-c">// 输出: '1020'   ← 拼起来了</span>
-console.<span class="tok-f">log</span>(<span class="tok-f">Number</span>(a) + <span class="tok-f">Number</span>(b));   <span class="tok-c">// 输出: 30</span></code></pre><h3><code>==</code> 与 <code>===</code></h3><pre><code class="lang-js"><span class="tok-n">1</span> == <span class="tok-s">'1'</span>;            <span class="tok-c">// 输出: true    宽松相等，先转类型再比</span>
-<span class="tok-n">1</span> === <span class="tok-s">'1'</span>;           <span class="tok-c">// 输出: false   严格相等，类型不同直接 false</span>
+console.<span class="tok-f">log</span>(a + b);                     <span class="tok-c">// 输出: '1020'  拼起来了</span>
+console.<span class="tok-f">log</span>(<span class="tok-f">Number</span>(a) + <span class="tok-f">Number</span>(b));     <span class="tok-c">// 输出: 30      这才是想要的</span></code></pre><h3><code>==</code> 和 <code>===</code>：只用一个就够了</h3><pre><code class="lang-js"><span class="tok-n">1</span> == <span class="tok-s">'1'</span>;      <span class="tok-c">// 输出: true    == 会先转换类型再比</span>
+<span class="tok-n">1</span> === <span class="tok-s">'1'</span>;     <span class="tok-c">// 输出: false   === 类型不同直接判 false</span></code></pre><p>因为 <code>==</code> 会偷偷帮你转换类型，规则又特别绕，比如：</p><pre><code class="lang-js"><span class="tok-s">''</span> == <span class="tok-n">0</span>;         <span class="tok-c">// 输出: true</span>
+<span class="tok-s">'0'</span> == <span class="tok-k">false</span>;    <span class="tok-c">// 输出: true</span>
+[] == <span class="tok-k">false</span>;     <span class="tok-c">// 输出: true    看不懂就对了</span></code></pre><p>所以规矩很简单：**一律用 <code>===</code>，永远别用 <code>==</code>。**</p><p>唯一例外是下面这一行，它同时判断「是 null 或者 undefined」，非常方便：</p><pre><code class="lang-js"><span class="tok-k">if</span> (value == <span class="tok-k">null</span>) {
+  <span class="tok-c">// null 和 undefined 都会进来</span>
+}</code></pre><p><code>===</code> 还有一点要知道：<strong>它不比较对象的内容</strong>。</p><pre><code class="lang-js"><span class="tok-k">const</span> a = { name: <span class="tok-s">'小明'</span> };
+<span class="tok-k">const</span> b = { name: <span class="tok-s">'小明'</span> };
+a === b;    <span class="tok-c">// 输出: false   内容一样，但不是同一个对象</span></code></pre><p>原因在下一节。</p><h2>值和地址：两把钥匙的故事</h2><p>这一节是本章最烧脑的，但也是最重要的。慢一点看，看完你会突然理解很多「莫名其妙」的现象。</p><p>JS 的值分两种存法：</p><ul><li><strong>原始类型</strong>（数字、字符串、布尔等）：赋值时<strong>复制值本身</strong></li><li><strong>对象</strong>（对象、数组、函数）：赋值时<strong>复制地址</strong></li></ul><h3>原始类型：复印一份</h3><pre><code class="lang-js"><span class="tok-k">let</span> a = <span class="tok-n">10</span>;
+<span class="tok-k">let</span> b = a;     <span class="tok-c">// 把 10 复印一份给 b</span>
+b = <span class="tok-n">20</span>;        <span class="tok-c">// 改 b</span>
 
-<span class="tok-n">0</span> == <span class="tok-k">false</span>;          <span class="tok-c">// 输出: true</span>
-<span class="tok-n">0</span> === <span class="tok-k">false</span>;         <span class="tok-c">// 输出: false</span>
-
-<span class="tok-k">null</span> == <span class="tok-k">undefined</span>;   <span class="tok-c">// 输出: true</span>
-<span class="tok-k">null</span> === <span class="tok-k">undefined</span>;  <span class="tok-c">// 输出: false</span>
-
-NaN === NaN;         <span class="tok-c">// 输出: false</span></code></pre><p><code>==</code> 的规则复杂到反直觉：</p><pre><code class="lang-js">[] == <span class="tok-k">false</span>;        <span class="tok-c">// 输出: true</span>
-<span class="tok-s">''</span> == <span class="tok-n">0</span>;            <span class="tok-c">// 输出: true</span>
-<span class="tok-s">'0'</span> == <span class="tok-k">false</span>;       <span class="tok-c">// 输出: true</span></code></pre><p>所以规则很明确：**一律用 <code>===</code>**，唯一例外是 <code>value == null</code>（同时判断 null 和 undefined）。</p><div class="callout callout-tip"><span class="callout-label">提示</span><p><code>===</code> 不比较对象内容。两个内容相同的对象用 <code>===</code> 比较永远是 <code>false</code>，因为它们不是同一块内存。对象比较留到第 7 章讲。</p></div><h2>值传递与引用传递</h2><p>这是理解 JS 后面所有「诡异现象」的关键，值得慢一点看。</p><p>赋值时，原始类型复制的是<strong>值本身</strong>，对象复制的是<strong>地址</strong>。</p><pre><code class="lang-js"><span class="tok-k">let</span> a = <span class="tok-n">10</span>;
-<span class="tok-k">let</span> b = a;      <span class="tok-c">// 把 10 这个值复制一份给 b</span>
-b = <span class="tok-n">20</span>;
-console.<span class="tok-f">log</span>(a); <span class="tok-c">// 输出: 10，a 不受影响</span></code></pre><pre><code class="lang-js"><span class="tok-k">const</span> obj1 = { count: <span class="tok-n">1</span> };
-<span class="tok-k">const</span> obj2 = obj1;        <span class="tok-c">// 把&quot;地址&quot;复制给 obj2，两个名字指向同一个对象</span>
-
+console.<span class="tok-f">log</span>(a);  <span class="tok-c">// 输出: 10   a 完全不受影响</span></code></pre><p>很直观：<code>a</code> 和 <code>b</code> 是两个独立的格子，各装各的数字。</p><h3>对象：复制的是「钥匙牌」</h3><pre><code class="lang-js"><span class="tok-k">const</span> obj1 = { count: <span class="tok-n">1</span> };
+<span class="tok-k">const</span> obj2 = obj1;         <span class="tok-c">// 复制的是「地址」</span>
 obj2.count = <span class="tok-n">99</span>;
-console.<span class="tok-f">log</span>(obj1.count);  <span class="tok-c">// 输出: 99，因为根本就是同一个对象</span></code></pre><p>可以把它想成两个钥匙牌写着同一个房间号：你在房间里搬走一把椅子，用另一把钥匙开门看到的也是空的。</p><p>函数传参同理：</p><pre><code class="lang-js"><span class="tok-k">function</span> <span class="tok-f">change</span>(num) {
-  num = <span class="tok-n">100</span>;
+
+console.<span class="tok-f">log</span>(obj1.count);   <span class="tok-c">// 输出: 99   为什么？！</span></code></pre><p>类比：<code>obj1</code> 和 <code>obj2</code> 是两块写着<strong>同一个房间号</strong>的钥匙牌。你拿着 <code>obj2</code> 这牌子进屋搬走了一把椅子，再拿 <code>obj1</code> 的牌子进去看，椅子当然也没了，因为它们指的是同一个房间。</p><p><strong>所以「两个变量等于同一个对象」时，改任何一个，另一个都会跟着变。</strong></p><h3>函数传参也一样</h3><pre><code class="lang-js"><span class="tok-k">function</span> <span class="tok-f">change</span>(num) {
+  num = <span class="tok-n">100</span>;          <span class="tok-c">// 改的是复印件</span>
 }
 <span class="tok-k">let</span> x = <span class="tok-n">1</span>;
 <span class="tok-f">change</span>(x);
-console.<span class="tok-f">log</span>(x);      <span class="tok-c">// 输出: 1，原始类型不受影响</span>
+console.<span class="tok-f">log</span>(x);       <span class="tok-c">// 输出: 1   没变</span>
 
 <span class="tok-k">function</span> <span class="tok-f">changeObj</span>(o) {
-  o.count = <span class="tok-n">100</span>;
+  o.count = <span class="tok-n">100</span>;      <span class="tok-c">// 进屋搬椅子</span>
 }
 <span class="tok-k">const</span> y = { count: <span class="tok-n">1</span> };
 <span class="tok-f">changeObj</span>(y);
-console.<span class="tok-f">log</span>(y.count); <span class="tok-c">// 输出: 100，对象被改了</span></code></pre><p>但重新赋值参数不会影响外面：</p><pre><code class="lang-js"><span class="tok-k">function</span> <span class="tok-f">replace</span>(o) {
-  o = { count: <span class="tok-n">999</span> };   <span class="tok-c">// 换了一个新对象，原来的没变</span>
+console.<span class="tok-f">log</span>(y.count); <span class="tok-c">// 输出: 100  变了</span></code></pre><p>但如果是<strong>把参数换成一个全新的对象</strong>，外面不受影响：</p><pre><code class="lang-js"><span class="tok-k">function</span> <span class="tok-f">replace</span>(o) {
+  o = { count: <span class="tok-n">999</span> };   <span class="tok-c">// 换了一块新钥匙牌，跟原来的房间没关系了</span>
 }
 <span class="tok-k">const</span> z = { count: <span class="tok-n">1</span> };
 <span class="tok-f">replace</span>(z);
-console.<span class="tok-f">log</span>(z.count);   <span class="tok-c">// 输出: 1</span></code></pre><p>想真正复制一份对象：</p><pre><code class="lang-js"><span class="tok-k">const</span> original = { name: <span class="tok-s">'小明'</span>, tags: [<span class="tok-s">'a'</span>] };
+console.<span class="tok-f">log</span>(z.count);   <span class="tok-c">// 输出: 1</span></code></pre><p>这两种情况的区别，就是本章最容易考的地方：</p><ul><li><code>o.count = 100</code> → 改了原来的对象 → 外面看到变化</li><li><code>o = {...}</code> → 换成了新对象 → 外面看不到变化</li></ul><h3>想真的复制一个对象怎么办</h3><pre><code class="lang-js"><span class="tok-k">const</span> original = { name: <span class="tok-s">'小明'</span>, tags: [<span class="tok-s">'a'</span>] };
 
-<span class="tok-k">const</span> shallow = { ...original };              <span class="tok-c">// 浅拷贝：第一层独立，嵌套的还是共享</span>
-<span class="tok-k">const</span> deep = <span class="tok-f">structuredClone</span>(original);       <span class="tok-c">// 深拷贝：完全独立</span>
+<span class="tok-k">const</span> shallow = { ...original };            <span class="tok-c">// 浅拷贝</span>
+<span class="tok-k">const</span> deep = <span class="tok-f">structuredClone</span>(original);     <span class="tok-c">// 深拷贝</span>
 
 shallow.tags.<span class="tok-f">push</span>(<span class="tok-s">'b'</span>);
-console.<span class="tok-f">log</span>(original.tags);   <span class="tok-c">// 输出: ['a', 'b']  ← 浅拷贝没保护嵌套</span>
+console.<span class="tok-f">log</span>(original.tags);  <span class="tok-c">// 输出: ['a', 'b']   浅拷贝没保护嵌套的内容</span>
 
 deep.tags.<span class="tok-f">push</span>(<span class="tok-s">'c'</span>);
-console.<span class="tok-f">log</span>(original.tags);   <span class="tok-c">// 输出: ['a', 'b']  ← 深拷贝真正独立</span></code></pre><p><code>structuredClone</code> 是现代浏览器和 Node 17+ 自带的，不用装库。第 7 章会展开。</p><h2>常见误区清单</h2><div class="table-wrap"><table><thead><tr><th>写法</th><th>结果</th><th>为什么</th></tr></thead><tbody><tr><td><code>typeof null</code></td><td><code>'object'</code></td><td>历史 bug，判断 null 用 <code>=== null</code></td></tr><tr><td><code>typeof []</code></td><td><code>'object'</code></td><td>数组是对象，判断用 <code>Array.isArray</code></td></tr><tr><td><code>const arr = [1]; arr.push(2)</code></td><td>合法</td><td><code>const</code> 只禁止重新赋值，不禁止改内容</td></tr><tr><td><code>NaN === NaN</code></td><td><code>false</code></td><td>NaN 不等于自身，用 <code>Number.isNaN</code></td></tr><tr><td><code>0.1 + 0.2 === 0.3</code></td><td><code>false</code></td><td>二进制精度误差，金额用整数分计算</td></tr><tr><td><code>'5' + 2</code></td><td><code>'52'</code></td><td><code>+</code> 遇字符串就拼接</td></tr><tr><td><code>Boolean('0')</code></td><td><code>true</code></td><td>非空字符串都是真值</td></tr><tr><td><code>if ([])</code></td><td>执行</td><td>空数组也是真值，用 <code>length === 0</code> 判断</td></tr><tr><td><code>Number('')</code></td><td><code>0</code></td><td>空字符串转数字是 0，不是 NaN</td></tr><tr><td><code>let a = {}; let b = a; b.x = 1</code></td><td><code>a.x === 1</code></td><td>两个变量指向同一对象</td></tr><tr><td><code>const s = 'a'; s.toUpperCase()</code></td><td><code>s</code> 仍是 <code>'a'</code></td><td>字符串方法返回新值，不会修改原值</td></tr><tr><td>声明后不赋值就 <code>console.log</code></td><td><code>undefined</code></td><td>系统给的默认值</td></tr></tbody></table></div><h2>通勤自测</h2><details class="quiz"><summary>下面这段代码输出什么？</summary><div class="quiz-body"><pre><code class="lang-js"><span class="tok-k">const</span> a = <span class="tok-s">'3'</span>;
+console.<span class="tok-f">log</span>(original.tags);  <span class="tok-c">// 输出: ['a', 'b']   深拷贝完全独立</span></code></pre><p><code>{ ...original }</code> 这种写法叫「展开」，意思是把第一层的内容复制过来。但里面的数组 <code>tags</code> 复制的还是地址，所以叫<strong>浅</strong>拷贝。</p><p><code>structuredClone()</code> 是浏览器和 Node 自带的深拷贝工具，连嵌套的内容一起复制，不用装任何库。第 7 章会详细展开。</p><h2>常见误区清单</h2><p>这张表建议收藏。每一条都是真实会遇到的坑：</p><div class="table-wrap"><table><thead><tr><th>写法</th><th>结果</th><th>原因</th></tr></thead><tbody><tr><td><code>typeof null</code></td><td><code>'object'</code></td><td>历史 bug，判断 null 用 <code>=== null</code></td></tr><tr><td><code>typeof []</code></td><td><code>'object'</code></td><td>数组也是对象，判断用 <code>Array.isArray</code></td></tr><tr><td><code>const arr = [1]; arr.push(2)</code></td><td>合法</td><td><code>const</code> 只禁止换值，不禁止改内容</td></tr><tr><td><code>NaN === NaN</code></td><td><code>false</code></td><td>NaN 不等于自己，判断用 <code>Number.isNaN</code></td></tr><tr><td><code>0.1 + 0.2 === 0.3</code></td><td><code>false</code></td><td>二进制精度误差，金额用整数分算</td></tr><tr><td><code>'5' + 2</code></td><td><code>'52'</code></td><td><code>+</code> 遇到字符串就拼接</td></tr><tr><td><code>Boolean('0')</code></td><td><code>true</code></td><td>非空字符串都是真值</td></tr><tr><td><code>if ([])</code></td><td>会执行</td><td>空数组也是真值</td></tr><tr><td><code>Number('')</code></td><td><code>0</code></td><td>空字符串转数字是 0，不是 NaN</td></tr><tr><td><code>let b = a</code>（a 是对象）</td><td>两个变量指向同一对象</td><td>复制的是地址</td></tr><tr><td><code>s.toUpperCase()</code> 不赋值</td><td><code>s</code> 没变</td><td>字符串方法返回新值</td></tr><tr><td>声明了没赋值就打印</td><td><code>undefined</code></td><td>系统给的默认值</td></tr></tbody></table></div><h2>通勤自测</h2><p>先自己想，再点开看答案。<strong>看答案前先出声说出你的理由</strong>，这是防止「以为自己懂了」的唯一办法。</p><details class="quiz"><summary>下面这段代码输出什么？为什么两次结果不一样？</summary><div class="quiz-body"><pre><code class="lang-js"><span class="tok-k">const</span> a = <span class="tok-s">'3'</span>;
 <span class="tok-k">const</span> b = <span class="tok-n">2</span>;
 console.<span class="tok-f">log</span>(a + b);
-console.<span class="tok-f">log</span>(a - b);</code></pre><p>第一条输出 <code>'32'</code>（字符串拼接），第二条输出 <code>1</code>（减法强制转数字）。同一个变量，运算符不同，结果类型完全不同。</p></div></details><details class="quiz"><summary><code>typeof null</code> 和 <code>typeof undefined</code> 分别是什么？</summary><div class="quiz-body"><p>分别返回 <code>'object'</code> 和 <code>'undefined'</code>。前者是历史 bug；判断 null 要用 <code>value === null</code>，不能靠 typeof。</p></div></details><details class="quiz"><summary><code>const list = [1, 2]; list.push(3);</code> 会报错吗？如果会，为什么？如果不会，什么情况下才报错？</summary><div class="quiz-body"><p>不会报错。<code>const</code> 限制的是「不能重新赋值」，即 <code>list = []</code> 才会报 <code>TypeError</code>。修改数组内容（<code>push</code>、<code>splice</code>、改下标）都是允许的。</p></div></details><details class="quiz"><summary>这段代码输出什么？</summary><div class="quiz-body"><pre><code class="lang-js"><span class="tok-k">let</span> x = { n: <span class="tok-n">1</span> };
+console.<span class="tok-f">log</span>(a - b);</code></pre><p>第一条输出 <code>'32'</code>，因为 <code>+</code> 遇到字符串就拼接；第二条输出 <code>1</code>，因为减号会自动把字符串转成数字。</p></div></details><details class="quiz"><summary><code>typeof null</code> 和 <code>typeof undefined</code> 分别返回什么？</summary><div class="quiz-body"><p>分别返回 <code>'object'</code> 和 <code>'undefined'</code>。前者是 JS 的历史 bug，所以判断 null 只能用 <code>value === null</code>，不能用 typeof。</p></div></details><details class="quiz"><summary>下面这段会报错吗？如果不会，什么情况下 <code>const</code> 才报错？</summary><div class="quiz-body"><pre><code class="lang-js"><span class="tok-k">const</span> list = [<span class="tok-n">1</span>, <span class="tok-n">2</span>];
+list.<span class="tok-f">push</span>(<span class="tok-n">3</span>);</code></pre><p>不会报错。<code>const</code> 禁止的是「换一个值」，也就是 <code>list = []</code> 这种写法才会报 <code>TypeError</code>。修改数组内容（<code>push</code>、改下标）都是允许的。</p></div></details><details class="quiz"><summary>下面这段输出什么？说清原因。</summary><div class="quiz-body"><pre><code class="lang-js"><span class="tok-k">let</span> x = { n: <span class="tok-n">1</span> };
 <span class="tok-k">let</span> y = x;
 y.n = <span class="tok-n">2</span>;
-console.<span class="tok-f">log</span>(x.n);</code></pre><p>输出 <code>2</code>。<code>y = x</code> 复制的是地址，两个变量指向同一个对象，改 <code>y</code> 就是改 <code>x</code>。</p></div></details><details class="quiz"><summary>为什么表单里 <code>'10' + '20'</code> 得到 <code>'1020'</code> 而不是 <code>30</code>？怎么改？</summary><div class="quiz-body"><p>因为 <code>+</code> 遇到字符串会拼接。改法是先转数字：<code>Number(a) + Number(b)</code>，或 <code>parseFloat(a) + parseFloat(b)</code>。</p></div></details><details class="quiz"><summary>下面哪些值是 falsy？</summary><div class="quiz-body"><p><code>0</code>、<code>'0'</code>、<code>''</code>、<code>[]</code>、<code>null</code>、<code>undefined</code>、<code>NaN</code>、<code>{}</code> </p></div></details><details class="quiz"><summary><code>0.1 + 0.2 === 0.3</code> 为什么是 false？金额计算该怎么写？</summary><div class="quiz-body"><p>浮点数在二进制中无法精确表示 0.1 和 0.2，相加后有微小误差。金额建议以「分」为单位用整数运算，展示时再除以 100 并 <code>toFixed(2)</code>。</p></div></details><details class="quiz"><summary>下面这段代码，<code>user.name</code> 会变成什么？</summary><div class="quiz-body"><pre><code class="lang-js"><span class="tok-k">function</span> <span class="tok-f">reset</span>(u) {
+console.<span class="tok-f">log</span>(x.n);</code></pre><p>输出 <code>2</code>。<code>y = x</code> 复制的是地址，两个变量指向同一个对象，改 <code>y</code> 就等于改 <code>x</code>。</p></div></details><details class="quiz"><summary>用户在两个输入框里填了 10 和 20，为什么算出来是 <code>1020</code>？怎么改？</summary><div class="quiz-body"><p>因为输入框取到的值都是字符串，<code>'10' + '20'</code> 触发了拼接。改法是先转数字：<code>Number(a) + Number(b)</code>，或者 <code>parseFloat(a) + parseFloat(b)</code>。</p></div></details><details class="quiz"><summary>下面哪些是假值（falsy）？</summary><div class="quiz-body"><p><code>0</code>、<code>'0'</code>、<code>''</code>、<code>[]</code>、<code>null</code>、<code>undefined</code>、<code>NaN</code>、<code>{}</code></p></div></details><details class="quiz"><summary><code>0.1 + 0.2 === 0.3</code> 为什么是 false？金额应该怎么算？</summary><div class="quiz-body"><p>因为 0.1 和 0.2 在二进制里存不精确，相加后有极小误差。金额的正确做法是：全部换成「分」，用整数运算，最后再除以 100 并 <code>toFixed(2)</code> 展示。</p></div></details><details class="quiz"><summary>下面这段代码，最后输出什么？</summary><div class="quiz-body"><pre><code class="lang-js"><span class="tok-k">function</span> <span class="tok-f">reset</span>(u) {
   u = { name: <span class="tok-s">'新用户'</span> };
 }
 <span class="tok-k">const</span> user = { name: <span class="tok-s">'小明'</span> };
 <span class="tok-f">reset</span>(user);
-console.<span class="tok-f">log</span>(user.name);</code></pre><p>仍然是 <code>'小明'</code>。函数内部把参数 <code>u</code> 指向了一个新对象，并没有修改原来那个对象。这与 <code>u.name = '新用户'</code> 是两回事。</p></div></details><h2>动手练习（到电脑上做）</h2><p><strong>必做</strong></p><ol><li>在浏览器控制台依次执行，把结果和你的预测对比：<code>typeof null</code>、<code>typeof []</code>、<code>typeof NaN</code>、<code>Number('42px')</code>、<code>parseInt('42px')</code>、<code>Number('')</code>。 验收：能说出每一个结果的原因，特别是 <code>Number('')</code> 为什么是 <code>0</code>。</li></ol><ol><li>写一个 <code>describe(value)</code> 函数，接收任意值，返回字符串说明它是 null、数组、普通对象、数字还是其他类型。要求 <code>describe(null)</code> 返回 <code>'null'</code>，<code>describe([])</code> 返回 <code>'array'</code>。 验收：六个测试值（<code>null</code>、<code>[]</code>、<code>{}</code>、<code>1</code>、<code>'a'</code>、<code>undefined</code>）全部判断正确。</li></ol><ol><li>模拟一个购物车金额计算：三件商品价格分别是 <code>19.9</code>、<code>29.9</code>、<code>0.1</code>，用「分」为单位求总和，再格式化输出 <code>¥79.90</code>。 验收：输出精确等于 <code>¥79.90</code>，不出现 <code>79.90000000000001</code> 这类结果。</li></ol><p><strong>进阶</strong></p><ol><li>写 <code>safeAdd(a, b)</code>：只要有一个参数不是有效数字（含 <code>'abc'</code>、<code>NaN</code>、<code>undefined</code>），就返回 <code>null</code>，否则返回两数之和。 验收：<code>safeAdd('1', 2)</code> 返回 <code>3</code>；<code>safeAdd('abc', 1)</code> 返回 <code>null</code>；<code>safeAdd(undefined, 1)</code> 返回 <code>null</code>。</li></ol><ol><li>用代码证明「浅拷贝不保护嵌套对象」：建一个带数组属性的对象，浅拷贝后修改数组，打印原对象，再用 <code>structuredClone</code> 做一次对比。 验收：能解释两次输出为什么不同，并在注释里写清原因。</li></ol><div class="callout callout-tip"><span class="callout-label">提示</span><p>这一章的每个坑，后面都会以新的形式再出现：<code>typeof</code> 的坑会在第 7 章判断对象时复现，引用传递会在第 6 章数组方法、第 15 章 DOM 操作里反复出现，「字符串方法不改原值」则是第 8 章的核心。</p><p>如果现在觉得 <code>null</code>、<code>undefined</code>、<code>NaN</code> 有点乱，不用硬背。先把「默认 <code>const</code>」「一律 <code>===</code>」「字符串方法要接住返回值」这三条变成肌肉记忆，其余的在后续章节里自然会熟悉。</p></div>
+console.<span class="tok-f">log</span>(user.name);</code></pre><p>输出 <code>'小明'</code>。函数内部只是让参数 <code>u</code> 指向了一个新对象，并没有修改原来的对象。如果写成 <code>u.name = '新用户'</code>，输出就会变成 <code>'新用户'</code>。这两种写法的差别，就是本章「两把钥匙」那一节讲的内容。</p></div></details><h2>动手练习（回到电脑上做）</h2><p><strong>必做</strong></p><ol><li>打开浏览器控制台（按 F12，点 Console），依次输入下面这些，<strong>每个都先猜结果再回车</strong>： <code>typeof null</code>、<code>typeof []</code>、<code>typeof NaN</code>、<code>Number('42px')</code>、<code>parseInt('42px')</code>、<code>Number('')</code>、<code>Boolean('0')</code> 验收：每一个都能说出原因，特别是 <code>Number('')</code> 为什么是 <code>0</code>。</li></ol><ol><li>写一个 <code>describe(value)</code> 函数，接收任意值，返回一句说明：是 null、是数组、是对象、是数字，还是其他。 验收：<code>describe(null)</code> 返回 <code>'null'</code>，<code>describe([])</code> 返回 <code>'array'</code>，<code>describe({})</code> 返回 <code>'object'</code>，<code>describe(1)</code> 返回 <code>'number'</code>。</li></ol><ol><li>模拟购物车算钱：三件商品分别是 <code>19.9</code>、<code>29.9</code>、<code>0.1</code> 元，先把每件都换成「分」相加，再格式化输出 <code>¥79.90</code>。 验收：输出精确等于 <code>¥79.90</code>，不出现 <code>79.90000000000001</code> 这种结果。</li></ol><p><strong>进阶</strong></p><ol><li>写一个 <code>safeAdd(a, b)</code>：只要有一个参数不是有效数字（包括 <code>'abc'</code>、<code>NaN</code>、<code>undefined</code>），就返回 <code>null</code>；否则返回两数之和。 验收：<code>safeAdd('1', 2)</code> 返回 <code>3</code>；<code>safeAdd('abc', 1)</code> 返回 <code>null</code>；<code>safeAdd(undefined, 1)</code> 返回 <code>null</code>。</li></ol><ol><li>用代码证明「浅拷贝保护不了嵌套内容」：建一个带数组属性的对象，浅拷贝后改数组，打印原对象；再用 <code>structuredClone</code> 做一遍对比。 验收：能解释两次输出为什么不同，并在注释里写清原因。</li></ol><div class="callout callout-tip"><span class="callout-label">提示</span><p>这一章不用全部背下来。真正需要变成肌肉记忆的只有三条：</p><ol><li>默认写 <code>const</code>，报错了再改 <code>let</code></li><li>比较一律用 <code>===</code></li><li>字符串方法要接住返回值</li></ol><p>其余的坑（<code>typeof null</code>、<code>0.1 + 0.2</code>、引用传递）会在第 6 章数组、第 7 章对象、第 15 章 DOM 操作里反复出现，见三次自然就记住了。</p><p>如果现在还有一点晕，很正常——这一章本来就是全课程信息密度最高的一章。明天读第 3 章「运算符」时，你会发现这里学到的东西全都在用。</p></div>
   </article>
 
   <div class="chapter-end">

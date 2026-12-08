@@ -1,5 +1,5 @@
 /* Service Worker：离线优先，缓存优先 */
-const CACHE = 'js-course-v1793117297899';
+const CACHE = 'js-course-v1796743110236';
 const PRECACHE = [
   "./",
   "./index.html",
